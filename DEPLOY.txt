@@ -1,0 +1,11 @@
+FABLEBOUND ON RENDER (free, no card)
+
+1. Make a free account at https://render.com (sign in with GitHub).
+2. Put this folder in a new GitHub repository (github.com > New repository > upload these files).
+3. In Render: New > Blueprint > pick that repository > Apply. (Or New > Web Service > the repository > Language: Docker > Instance type: Free.)
+4. When it says Live, open the address Render gives you (https://fablebound-xxxx.onrender.com).
+5. Everyone opens that same address and chooses Play online.
+
+It goes to sleep after 15 minutes with no visitors and takes about a minute to wake.
+So open the address yourself a minute before your friends join. Do not leave a match unattended: if it sleeps, the match is lost.
+Keep it to one instance (the free plan is one).

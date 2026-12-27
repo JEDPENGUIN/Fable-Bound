@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: fablebound
+    runtime: docker
+    plan: free
+    healthCheckPath: /fablebound-relay
