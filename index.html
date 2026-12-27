@@ -13512,6 +13512,7 @@ FB.daD = {"idle":[105,105,105,105,105,105,105,105,105,105,105,105,105,105,105,10
     return code;
   };
   N.leave = function () {
+    statOff();
     if (N.unsub) N.unsub.forEach(f => { try { f(); } catch (e) { /* already gone */ } });
     N.unsub = null;
     if (N.room) ok(N.room.leave());
@@ -13561,17 +13562,32 @@ FB.daD = {"idle":[105,105,105,105,105,105,105,105,105,105,105,105,105,105,105,10
   N.heroOf = (w, m, peer) => { for (let t = 0; t < 2; t++) { const i = m.who[t].indexOf(peer); if (i >= 0) return w.heroes[t * FB.TEAM + i]; } return null; };
 
   N.beginHost = function (w, m) {
-    N.world = w; N.match = m; N.active = true; N.role = 'host'; N.pending = []; N.sendT = 0; N.privT = 0; N.dels = []; N.known = new Set();
+    statBox(); N.world = w; N.match = m; N.active = true; N.role = 'host'; N.pending = []; N.sendT = 0; N.privT = 0; N.dels = []; N.known = new Set();
     N.remote = new Map();
     for (let t = 0; t < 2; t++) m.who[t].forEach((peer, i) => { if (!peer) return; const h = w.heroes[t * FB.TEAM + i]; if (peer === N.me().peer) w.player = h; else { N.remote.set(peer, h); h.autoLevel = true; } });
   };
   N.beginClient = function (w, m) {
-    N.hist = []; N.rtt = 0; N.off = undefined; N.pingAt = 0;
+    N.hist = []; N.rtt = 0; N.off = undefined; N.pingAt = 0; statBox();
     N.world = w; N.match = m; N.active = true; N.role = 'client'; N.lastSend = 0; N.lastIn = ''; N.byId = new Map(w.ents.map(e => [e.id, e]));
     const me = N.heroOf(w, m, N.me().peer); w.player = me || w.heroes[0]; w.replica = true;
     w.winner = null;
   };
-  N.endMatch = function () { N.active = false; N.world = null; N.remote = new Map(); N.pending = []; };
+  // A small readout so we can tell network trouble from game trouble: ping, jitter, snapshots per second and this device's frame rate.
+  function statBox() {
+    if (N.statEl) return;
+    const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:60;font:11px monospace;color:#cfe;background:rgba(0,0,0,.55);padding:2px 6px;pointer-events:none;white-space:pre';
+    document.body.appendChild(el); N.statEl = el; N.fr = 0; let last = performance.now();
+    const raf = () => { N.fr++; if (N.statEl) requestAnimationFrame(raf); }; requestAnimationFrame(raf);
+    N.statT = setInterval(() => {
+      const now = performance.now(), fps = Math.round(N.fr * 1000 / (now - last)); N.fr = 0; last = now;
+      if (N.role === 'client') {
+        const iv = N.ivs || [], m = iv.length ? iv.reduce((a, b) => a + b, 0) / iv.length : 0, j = iv.length ? Math.sqrt(iv.reduce((a, b) => a + (b - m) ** 2, 0) / iv.length) : 0;
+        el.textContent = 'ping ' + Math.round(N.rtt || 0) + ' ms  jitter ' + Math.round(j) + ' ms  snaps ' + (m ? Math.round(1000 / m) : 0) + '/s  fps ' + fps; N.ivs = [];
+      } else el.textContent = 'HOST  fps ' + fps + '  players ' + (N.remote ? N.remote.size : 0);
+    }, 1000);
+  }
+  function statOff() { clearInterval(N.statT); if (N.statEl) N.statEl.remove(); N.statEl = null; }
+  N.endMatch = function () { statOff(); N.active = false; N.world = null; N.remote = new Map(); N.pending = []; };
 
   /* ---------- host: commands from players ---------- */
   function onCmd(m) {
@@ -13648,7 +13664,7 @@ FB.daD = {"idle":[105,105,105,105,105,105,105,105,105,105,105,105,105,105,105,10
     for (const id of N.known) if (!cur.has(id)) N.dels.push([id, now]);
     N.known = cur; N.dels = N.dels.filter(d => now - d[1] < 3000);
     const a = {
-      t: +w.time.toFixed(2), s: w.score, f: w.fallen, w: w.winner, bt: r0(w.bossT), o: FB.objPack(w),
+      t: +w.time.toFixed(2), s: w.score, f: w.fallen, w: w.winner, bt: r0(w.bossT), ob: FB.objPack(w),
       h: w.heroes.map(h => [h.id, r0(h.x), r0(h.y), r0(h.hp), h.maxhp, r0(h.shield), flagsOf(h, w), h.level, h.st.stun || h.st.root || h.dead ? 0 : r0(w.speedOf(h) * (h.casting ? (h.casting.slow === undefined ? 0.25 : h.casting.slow) : 1)), ccOf(h)]),
       p: w.projs.map(p => [Math.max(0, PK.indexOf(p.kind)), r0(p.x), r0(p.y), r0((p.dir || 0) * 100), r0(p.z || 0), p.team]),
       z: w.zones.filter(z => z.kind && ZK.includes(z.kind)).map(z => [ZK.indexOf(z.kind), r0(z.x), r0(z.y), r0(z.r), +z.age.toFixed(2), z.delay, z.team]),
@@ -13721,7 +13737,7 @@ FB.daD = {"idle":[105,105,105,105,105,105,105,105,105,105,105,105,105,105,105,10
     const now = performance.now(), q = N.pending; N.pending = [];
     for (const [topic, d] of q) {
       if (topic === 'a') {
-        clockSample(now, d.t); w.time = d.t; w.score = d.s; w.fallen = d.f; w.bossT = d.bt; FB.objUnpack(w, d.o); if (d.w !== null && d.w !== undefined) w.winner = d.w;
+        clockSample(now, d.t); if (N.lastA) (N.ivs || (N.ivs = [])).push(now - N.lastA); N.lastA = now; w.time = d.t; w.score = d.s; w.fallen = d.f; w.bossT = d.bt; FB.objUnpack(w, d.ob); if (d.w !== null && d.w !== undefined) w.winner = d.w;
         for (const a of d.h) {
           const e = N.byId.get(a[0]); if (!e) continue;
           const me = e === w.player;
