@@ -938,7 +938,7 @@ g.SniperScope=function(o={}){const R=o.radius||58,Z=o.zoom||2,F=11,N=(R+F)*2,mk=
       if (a.pl === 1 && (c.rep ? a.depart / 100 - (nw - a.rcv) / 1000 > 0 : a.t0 > w.time)) { X = home.x; Y = home.y; s.px = X; s.py = Y; P.a = FB.cnSheets ? seqFollow(e, P, nw) : P.a; flip = s.af; }
     } else if (P.mode === 'point') { X = home.x; Y = home.y; s.fx = X; s.fy = Y; flip = R2; }
     else if (P.mode === 'barrage') {
-      const u = Math.max(0, Math.min(1, (P.slide - 60) / 140)), f = R2 ? 1 : -1; X = e.x + f * (-27 + 63 * u); Y = home.y; s.fx = X; s.fy = Y; flip = R2;
+      const u = Math.max(0, Math.min(1, (P.slide - 60) / 140)), pa = c.pa || 0, d = -27 + 63 * u + (c.pk === 'bend' ? 24 : c.pk === 'bar' ? 24 * Math.min(1, age(e, 'pt', 'pt') / 1000) : 0); X = e.x + Math.cos(pa) * d; Y = home.y + Math.sin(pa) * d; s.fx = X; s.fy = Y; flip = Math.cos(pa) >= 0;
     } else {
       if (s.fx === undefined || Math.hypot(s.fx - home.x, s.fy - home.y) > 80) { s.fx = home.x; s.fy = home.y; }
       const k = Math.min(1, dt * 7); s.fx += (home.x - s.fx) * k; s.fy += (home.y - s.fy) * k; X = s.fx; Y = s.fy;
@@ -1065,7 +1065,7 @@ g.SniperScope=function(o={}){const R=o.radius||58,Z=o.zoom||2,F=11,N=(R+F)*2,mk=
         let a; if (c.bb.st === 'punch') a = c.rep ? c.punA : (c.bb.pa !== undefined ? c.bb.pa : c.punA || 0);
         else { const cm = me.cmd; if (Math.hypot(cm.mx || 0, cm.my || 0) > 0.2) a = Math.atan2(cm.my, cm.mx); else if (Math.hypot(cm.ax - me.x, cm.ay - me.y) > 6) a = Math.atan2(cm.ay - me.y, cm.ax - me.x); else a = me.face > 0 ? 0 : Math.PI; }
         const v = w.ents.find(z => z.id === (c.bb.tg && c.bb.tg.id !== undefined ? c.bb.tg.id : c.bb.tg));
-        if (v) { const D = FB.cnD.bb_arrow, sa = Math.atan2(Math.sin(a) * K, Math.cos(a)), bob = 3 * Math.sin(nw / 70); g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(sx(v.x) + Math.cos(sa) * (30 + bob)), Math.round(sy(v.y) - 14 + Math.sin(sa) * (30 + bob))); g.rotate(sa); g.drawImage(FB.cnSheets.bb_arrow, -D.center[0], -D.center[1]); g.restore(); }
+        if (v) { const D = FB.cnD.bb_arrow, sa = Math.atan2(Math.sin(a) * K, Math.cos(a)), bob = 3 * Math.sin(nw / 70); g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(sx(v.x) + Math.cos(sa) * (10 + bob)), Math.round(sy(v.y) - 14 + Math.sin(sa) * (10 + bob))); g.rotate(sa + Math.PI); /* the picture points left and its tail end is the pivot, so turn it half a circle */ g.drawImage(FB.cnSheets.bb_arrow, -D.center[0], -D.center[1]); g.restore(); }
       }
       if (c.place && FB.render) { /* the marker follows the mouse (see FB.cnPlace) */ }
     }
@@ -6438,12 +6438,15 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
   }
 
   // Cast from a button tap: pick a sensible aim point for the ability.
+  FB.quickAimPt = (h, slot) => quickAim(G.world(), h, slot);
   function quickAim(w, h, slot) {
     const ab = FB.HEROES[h.hero].ab[slot], m = In.joy;
     const dir = Math.hypot(m.x, m.y) > 0.3 || h.cmd.mx || h.cmd.my ? Math.atan2(h.cmd.my, h.cmd.mx) : h.face > 0 ? 0 : Math.PI;
     let t = FB.save.data.settings.aimAssist ? autoTarget(w, h, (ab.range || 200) * 1.05, true) : null;
-    if (h.hero === 'cain' && slot === 2) return { x: h.x + (h.face > 0 ? 1 : -1) * FB.CN.MA.TAP, y: h.y }; // a tap sends Abel 110 forward
-    if (h.hero === 'cain' && slot === 0) { const a = Math.hypot(h.cmd.ax - h.x, h.cmd.ay - h.y) > 6 && !In.touch ? Math.atan2(h.cmd.ay - h.y, h.cmd.ax - h.x) : dir; return { x: h.x + Math.cos(a) * 200, y: h.y + Math.sin(a) * 200 }; }
+    const cdir = Math.hypot(h.cmd.ax - h.x, h.cmd.ay - h.y) > 6 && !In.touch ? Math.atan2(h.cmd.ay - h.y, h.cmd.ax - h.x) : dir; // Cain's moves go where you aim (mouse) or move (touch)
+    if (h.hero === 'cain' && slot === 2) return { x: h.x + Math.cos(cdir) * FB.CN.MA.TAP, y: h.y + Math.sin(cdir) * FB.CN.MA.TAP }; // a tap sends Abel 110 that way
+    if (h.hero === 'cain' && slot === 1) return { x: h.x + Math.cos(cdir) * 200, y: h.y + Math.sin(cdir) * 200 };
+    if (h.hero === 'cain' && slot === 0) { const a = cdir; return { x: h.x + Math.cos(a) * 200, y: h.y + Math.sin(a) * 200 }; }
     if (h.hero === 'sandman' && (slot === 1 || slot === 3)) {
       const al = w.alliesIn(h.team, h.x, h.y, slot === 1 ? 500 : 450).filter(a => a !== h);
       const pick = slot === 1 ? al.concat([h]).sort((a, b) => a.hp / a.maxhp - b.hp / b.maxhp)[0] : w.nearest(h, al);
@@ -6551,7 +6554,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
       if (e.key.toLowerCase() === 'r' && FB.cnPlace && FB.cnPlace.on) { // let go: Abel is sent (a quick tap sends him 110 forward)
         const P = FB.cnPlace; P.on = false; const h = G.me(); if (!G.running() || !live() || !h || h.dead) return;
         const tap = performance.now() - P.t0 < 220 && Math.hypot(In.mouse.x - P.x0, In.mouse.y - P.y0) < 12;
-        if (tap) In.command(2, h.x + (h.face > 0 ? 1 : -1) * FB.CN.MA.TAP, h.y); else if (!P.bad) In.command(2, P.x, P.y);
+        if (tap) { const q = FB.quickAimPt ? FB.quickAimPt(h, 2) : { x: h.x + (h.face > 0 ? 1 : -1) * FB.CN.MA.TAP, y: h.y }; In.command(2, q.x, q.y); } else if (!P.bad) In.command(2, P.x, P.y);
       }
     });
     addEventListener('blur', In.reset);

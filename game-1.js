@@ -475,13 +475,13 @@ FB.copyText = function (text, cb) {
         A('Backbreaker', 16, 210, 'He throws the blade of Abel\'s spine. It flies 210 at 620 per second and takes the first enemy it touches: it stabs for 61 weapon damage (1.2 weapon scaling) and drags them to 27 in front of him in 0.26s. As they arrive he punches them the way he holds the stick (or aims): they fly 120 that way in 0.3s. The punch does no damage. A miss pulls the blade back in 0.26s. If Abel is moved aside he also swings his scythe at the enemy closest to him: 40 spirit damage (1.4 spirit scaling), only if that enemy is within 62 of Abel. Abel\'s damage is 25% lower while Resentment is on.',
           'line',
           [{ abel: 40, text: '+40 damage on the scythe.' }, { cdSec: 5, text: '-5s cooldown.' }, { shred: 0.15, text: 'The punch makes them take 15% more spirit damage for 6s.' }]),
-        A('Sevenfold Punishment', 30, 80, 'Abel steps in front of Cain and unleashes a barrage of punches for 1.5s (it starts 0.28s after the button): 65 spirit damage per second (1.34 spirit scaling per second) in 15 hits, the last one a huge punch that shakes the screen. The punches reach 80 in front of Abel. Everyone hit is slowed 40% until 0.25s after the last hit. Cain stands still, and a stun ends it. If Abel is moved aside he does the barrage from his spot, walking up to 30 towards the closest enemy and floating back after, for 85% of the damage.',
+        A('Sevenfold Punishment', 30, 80, 'Abel steps in front of Cain, in any direction you aim, drifts 24 further forward and unleashes a barrage of punches for 1.5s (it starts 0.28s after the button): 65 spirit damage per second (1.34 spirit scaling per second) in 15 hits, the last one a huge punch that shakes the screen. The punches reach 80 in front of Abel. Everyone hit is stunned through the whole barrage, until 0.25s after the last hit. Cain stands still, and a stun ends it. If Abel is moved aside he does the barrage from his spot, walking up to 30 towards the closest enemy and floating back after, for 85% of the damage.',
           'self',
           [{ dps: 45, text: '+45 damage per second.' }, { might: 0.1, text: 'Cain gets +10% weapon damage for 3s from the button on.' }, { solo: 1, cdSec: 15, text: 'No more 15% less damage while Abel is aside, and -15s cooldown.' }]),
-        A('Move Aside', 10, 600, 'Hold the button and place a spot anywhere on the map (a tap sends him 110 forward): Cain waves his brother away and Abel flies there at 620 per second. He stays 7s (the time starts when he arrives), always turned to the closest enemy, and only Cain\'s player sees the ring on the floor and the icon on the map. Press the button again, or let the time run out, and he is back behind Cain at once. The cooldown starts when he is back. While Abel is aside Cain can move and fight freely. Abel can still do the scythe of Backbreaker and the barrage of Sevenfold Punishment from his spot.',
+        A('Move Aside', 10, 600, 'Hold the button and place a spot anywhere on the map (a tap sends him 110 the way you aim): Cain waves his brother away and Abel flies there at 620 per second. He stays 7s (the time starts when he arrives), always turned to the closest enemy, and only Cain\'s player sees the ring on the floor and the icon on the map. Press the button again, or let the time run out, and he is back behind Cain at once. The cooldown starts when he is back. While Abel is aside Cain can move and fight freely. Abel can still do the scythe of Backbreaker and the barrage of Sevenfold Punishment from his spot.',
           'self',
           [{ dur: 4, text: '+4s aside.' }, { cdSec: 6, text: '-6s cooldown.' }, { shards: 1, text: 'When Cain dashes while Abel is aside, Abel throws three shards after the enemy Cain hit last (in the last 4s, otherwise the one closest to Cain): 75 spirit damage (0.675 spirit scaling) in all, 25 each.' }]),
-        A('The Weight of Sin', 150, 1000, 'Passive. Every hero kill by Cain or Abel gives the next sin: Anger (every kill sets his overheat back to zero, and ends one that is running), Envy (+2 movement speed) and Resentment (+15% swing speed, but Abel does 25% less damage). Dying takes them all. Active (only with all three): he takes a pebble out of his pocket (0.99s) and aims it, standing still, for up to 3s (shoot or press the button again to throw sooner). The pebble flies 1000 at 2400 per second and hits the first enemy or wall for 88 true damage (1.0 weapon scaling and 1.0 spirit scaling), ignoring all resists. Throwing it removes all three sins, and Abel puts a hand on his shoulder. Kills with the pebble give no sin. The screen goes gray for 75ms when it leaves (can be switched off in Settings).',
+        A('The Weight of Sin', 150, 1000, 'Passive. Every hero kill by Cain or Abel gives the next sin: Anger (every kill sets his overheat back to zero, and ends one that is running), Envy (+2 movement speed) and Resentment (+15% swing speed, but Abel does 25% less damage). Dying takes them all. Active (only with all three): he takes a pebble out of his pocket (0.99s) and aims it, standing still, for up to 3s (shoot or press the button again to throw sooner). The pebble flies 1000 at 2400 per second and hits the first enemy or wall for 450 true damage (1.0 weapon scaling and 1.0 spirit scaling), ignoring all resists. Throwing it removes all three sins, and Abel puts a hand on his shoulder. Kills with the pebble give no sin. The screen goes gray for 75ms when it leaves (can be switched off in Settings).',
           'line',
           [{ sc: 0.25, text: 'Weapon and spirit scaling become 1.25.' }, { sc: 0.25, text: 'Weapon and spirit scaling become 1.5.' }, { sc: 1, text: 'Weapon and spirit scaling become 2.5.' }]),
       ],
@@ -829,9 +829,9 @@ FB.copyText = function (text, cb) {
       dash: [N('misc', 'Hush Step distance', 85), N('misc', 'Dash charges', 3)],
       ab: [
         [Object.assign(D('phys', 'Spine stab: weapon damage', 61, 0, 0, 1.2), { keep: 1 }), Object.assign(M(40, 0, 1.4, 0, 'Abel, aside: scythe swing'), { bv: ['abel', 1] }), N('misc', 'Reach', 210), N('misc', 'Blade speed', 620), N('stun', 'Chained while he drags them', 0.26, 0, 's'), N('misc', 'Dragged to', '27 in front of him'), N('misc', 'Punch knockback', 120), N('misc', 'Punch direction', 'The way you hold, else your aim'), Object.assign(N('misc', 'Punched: spirit damage taken', 0, 0, '% more for 6s'), { bv: ['shred', 100], need: 3 })],
-        [Object.assign(M(65, 0, 1.34, 0, 'Spirit damage over 1.5s (15 hits)'), { bv: ['dps', 1.5] }), SL(40, 'Slow on everyone hit'), N('misc', 'Hits', 15), N('misc', 'Hit every', 0.1, 0, 's'), N('misc', 'Cain while Abel is beside him', 'Rooted for the barrage'), Object.assign(N('misc', 'Cain after the barrage', 'Might: faster for 4s'), { need: 2 }), Object.assign(N('misc', 'Abel aside: full damage (otherwise 15% less)'), { need: 3 })],
-        [Object.assign(DU(7, 'Abel stays aside'), { bv: ['dur', 1] }), N('misc', 'Tap sends him', '110 forward'), N('misc', 'Hold and release', 'Aim where he goes'), N('misc', 'Flight speed', 620), N('misc', 'Press again', 'Calls him back'), Object.assign(D('magic', 'Shard (when you dash)', 25, 0, 0.675, 0), { need: 3 }), N('misc', 'Cooldown starts', 'When he is back'), N('misc', 'Cannot be targeted', 'He is no one to the enemy')],
-        [Object.assign(D('true', 'Pebble: true damage', 88, 0, 1, 1), { at: { 1: { p: 1.25, w: 1.25 }, 2: { p: 1.5, w: 1.5 }, 3: { p: 2.5, w: 2.5 } } }), N('misc', 'Needs', 'Three sins (hero kills)'), N('misc', 'Range', 1000), N('misc', 'Pebble speed', 2400), DU(3, 'Longest he can aim'), N('misc', 'Afterwards', 'All sins are gone'), N('misc', 'Kills with it', 'Give no sin'), N('misc', 'While on the cooldown', 'The cooldown starts when it is thrown')],
+        [Object.assign(M(65, 0, 1.34, 0, 'Spirit damage over 1.5s (15 hits)'), { bv: ['dps', 1.5] }), ST(0.25, 0, 'Stun on everyone hit (kept up through the barrage)'), N('misc', 'Hits', 15), N('misc', 'Hit every', 0.1, 0, 's'), N('misc', 'Cain while Abel is beside him', 'Rooted for the barrage'), Object.assign(N('misc', 'Cain after the barrage', 'Might: faster for 4s'), { need: 2 }), Object.assign(N('misc', 'Abel aside: full damage (otherwise 15% less)'), { need: 3 })],
+        [Object.assign(DU(7, 'Abel stays aside'), { bv: ['dur', 1] }), N('misc', 'Tap sends him', '110 the way you aim'), N('misc', 'Hold and release', 'Aim where he goes'), N('misc', 'Flight speed', 620), N('misc', 'Press again', 'Calls him back'), Object.assign(D('magic', 'Shard (when you dash)', 25, 0, 0.675, 0), { need: 3 }), N('misc', 'Cooldown starts', 'When he is back'), N('misc', 'Cannot be targeted', 'He is no one to the enemy')],
+        [Object.assign(D('true', 'Pebble: true damage', 450, 0, 1, 1), { at: { 1: { p: 1.25, w: 1.25 }, 2: { p: 1.5, w: 1.5 }, 3: { p: 2.5, w: 2.5 } } }), N('misc', 'Needs', 'Three sins (hero kills)'), N('misc', 'Range', 1000), N('misc', 'Pebble speed', 2400), DU(3, 'Longest he can aim'), N('misc', 'Afterwards', 'All sins are gone'), N('misc', 'Kills with it', 'Give no sin'), N('misc', 'While on the cooldown', 'The cooldown starts when it is thrown')],
       ],
     },
     lazarus: {
@@ -1658,7 +1658,6 @@ FB.copyText = function (text, cb) {
       }
       t.dead = true; t.hp = 0;
       const killer = src && (src.kind === 'hero' ? src : src.owner);
-      if (killer && killer.hero === 'cain' && killer.kind === 'hero' && FB.cnKill) FB.cnKill(this, killer, t);
       if (t.kind === 'hero') { if (t.pass && t.pass.glass && t.gc) { t.gc--; this.stats(t); } if (killer && killer.kind === 'hero' && killer !== t && killer.pass.glass && (killer.gc || 0) < 8) { killer.gc = (killer.gc || 0) + 1; this.stats(killer); this.emit('text', { x: killer.x, y: killer.y - 30, text: 'GLASS CANNON x' + killer.gc, c: '#ff6b6b' }); } } // Glass Cannon
       if (t.kind === 'hero' && killer && killer.kind === 'hero' && killer !== t && t.lastAb === killer.id) killer.ak = (killer.ak || 0) + 1; // killing blow came from an ability
       if (killer && killer.hero === 'dartagnan') FB.gainMom(this, killer, 100); // a kill fills Momentum
@@ -1696,6 +1695,7 @@ FB.copyText = function (text, cb) {
         const helpers = this.heroes.filter(h => h.team !== t.team && t.hitBy[h.id] > this.time - 10);
         if (!k && helpers.length) k = helpers.sort((a, b) => t.hitBy[b.id] - t.hitBy[a.id])[0];
         if (k) {
+          if (k.hero === 'cain' && FB.cnKill) FB.cnKill(this, k, t); // sins and anger go to whoever gets the kill, not only the last hit
           k.k++; this.score[k.team]++; if (k.hero === 'wukong' && FB.wukKill) FB.wukKill(this, k);
           // Deadlock hero bounty: 200 + 50 per minute (capped at 2200), split between killer and assisters
           const others = helpers.filter(h => h !== k), base = Math.min(2200, 200 + 50 * this.min()), tot = [1.25, 1.15, 0.85, 0.7, 0.55, 0.5][Math.min(5, others.length)] * base;
@@ -2150,7 +2150,7 @@ FB.copyText = function (text, cb) {
     /* ---------- minions, towers, neutrals, boss, summons ---------- */
     spawnWave() {
       this.waveN++;
-      const scale = 1 + this.time * this.pace / 420;
+      const scale = 1 + this.time * this.pace / 420, hsc = 0.7 * (1 + this.time * this.pace / 1500), dsc = 0.4 * (1 + this.time * this.pace / 1800); // troopers: far less health, and it grows slowly
       for (let team = 0; team < 2; team++) {
         const giant = this.giantWaves[team] > 0; if (giant) this.giantWaves[team]--;
         for (let lane = 0; lane < 3; lane++) {
@@ -2159,7 +2159,7 @@ FB.copyText = function (text, cb) {
           list.forEach((sub, i) => {
             const k = giant ? 1.6 : 1, s = sub === 'siege' ? { hp: 520, dmg: 34, range: 140, xp: 60, r: 11 } : sub === 'ranged' ? { hp: 200, dmg: 20, range: 120, xp: 26, r: 7 } : { hp: 300, dmg: 16, range: 22, xp: 30, r: 8 };
             const a = M.along(path, 0.025 + i * 0.006);
-            this.add({ kind: 'minion', sub, team, lane, path, wp: 1, off: (this.rnd() - 0.5) * 100, x: a.x + (this.rnd() - 0.5) * 30, y: a.y + (this.rnd() - 0.5) * 30, r: s.r * (giant ? 1.25 : 1), giant, hp: s.hp * scale * k, maxhp: s.hp * scale * k, dmg: s.dmg * scale * k, range: s.range, atk: 1.1, speed: 56, xp: s.xp, armor: 8, resist: 0 });
+            this.add({ kind: 'minion', sub, team, lane, path, wp: 1, off: (this.rnd() - 0.5) * 100, x: a.x + (this.rnd() - 0.5) * 30, y: a.y + (this.rnd() - 0.5) * 30, r: s.r * (giant ? 1.25 : 1), giant, hp: s.hp * hsc * k, maxhp: s.hp * hsc * k, dmg: s.dmg * dsc * k, range: s.range, atk: 1.1, speed: 56, xp: s.xp, armor: 8, resist: 0 });
           });
         }
       }
@@ -4605,7 +4605,7 @@ FB.copyText = function (text, cb) {
             if (done) return;
             if (h.cmd && h.cmd.cast === 1) { h.cmd.cast = null; stop(); finish(); return; } // tap it again: the cloud flies off
             { const c = h.cmd || {}, sp = Math.hypot(h.dash.vx, h.dash.vy); let cur = Math.atan2(h.dash.vy, h.dash.vx); // the nimbus can be steered a little
-              if (Math.hypot(c.mx || 0, c.my || 0) > 0.2) { const d = Math.atan2(Math.sin(Math.atan2(c.my, c.mx) - cur), Math.cos(Math.atan2(c.my, c.mx) - cur)), m = 1.3 / 30; cur += Math.max(-m, Math.min(m, d)); h.dash.vx = Math.cos(cur) * sp; h.dash.vy = Math.sin(cur) * sp; rd = cur; h.face = Math.cos(cur) >= 0 ? 1 : -1; } }
+              if (Math.hypot(c.mx || 0, c.my || 0) > 0.2) { const d = Math.atan2(Math.sin(Math.atan2(c.my, c.mx) - cur), Math.cos(Math.atan2(c.my, c.mx) - cur)), m = 6 / 30; cur += Math.max(-m, Math.min(m, d * 0.22)); h.dash.vx = Math.cos(cur) * sp; h.dash.vy = Math.sin(cur) * sp; rd = cur; h.face = Math.cos(cur) >= 0 ? 1 : -1; } }
             const e = w.nearest(h, w.enemiesIn(h.team, h.x + Math.cos(rd) * 8, h.y + Math.sin(rd) * 8, h.r + 14).filter(o => o.kind !== 'tower' && o.kind !== 'core' && o.kind !== 'boss' && !o.st.stone && !o.st.ccimmune));
             if (!e) return;
             caught = e; done = true; stop(); h.face = e.x >= h.x ? 1 : -1;
@@ -6011,10 +6011,10 @@ FB.copyText = function (text, cb) {
     DASH: { DIST: 85, T0: 0.03, T: 0.16, TOTAL: 0.235 },
     BB: { THROW: 0.255, REL: 0.16, SPEED: 620, RANGE: 210, PULL: 0.26, KNOCK: 120, HIT_R: 13, PUNCH_HIT: 0.115, PUNCH_TOT: 0.36, FRONT: 27, BACK: 0.26, BASE: 61, SC: 1.2, SHRED_T: 6,
       A_RANGE: 62, A_HIT: 0.215, A_TOT: 0.495, A_BASE: 40, A_SC: 1.4 },
-    SP: { START: 0.34, LEAD: 0.28, LEN: 1.5, N: 15, END_AT: 1.34, END_TOT: 0.53, BASE: 65, SC: 1.34, REACH: 80, HALF_H: 35, SLOW: 0.4, SLOW_T: 0.25, STEP: 30, STEPV: 45, NEAR: 34, BACK_V: 60, ASIDE: 0.85,
+    SP: { START: 0.34, LEAD: 0.28, LEN: 1.5, N: 15, END_AT: 1.34, END_TOT: 0.53, BASE: 65, SC: 1.34, REACH: 80, HALF_H: 35, STUN_T: 0.25, DRIFT: 24, STEP: 30, STEPV: 45, NEAR: 34, BACK_V: 60, ASIDE: 0.85,
       MIGHT: 0.1, MIGHT_T: 3, SOLO_LEAD: 0.13, SOLO_START: 0.19, SLIDE: [0.06, 0.2], FRONT: 36 },
     MA: { CMD: 0.35, SEND: 0.1, V: 620, TAP: 110, DUR: 7, BEHIND: 27, UP: 3, SHARD_V: 420, SHARDS: 3, SH_BASE: 75, SH_SC: 0.675, THROW: 0.27, REL: 0.11, SCY_H: 215 },
-    ULT: { START: 0.955, HOLD: 3, SHOT: 0.51, REL: 0.09, SPEED: 2400, RANGE: 1000, HIT: 5, BASE: 88, CALM: 1.14 },
+    ULT: { START: 0.955, HOLD: 3, SHOT: 0.51, REL: 0.09, SPEED: 2400, RANGE: 1000, HIT: 5, BASE: 450, CALM: 1.14 },
     ENVY: 8.2, RESENT: 0.15, ABEL_LESS: 0.25,
   };
   const cn = FB.cn = h => h.cn || (h.cn = { sins: 0, pk: '', pt: 0, pr: 1, atkT: undefined, atkRow: 0, dashT: undefined, ak: '', at: 0, pa: 0, might: 0, mightOn: false,
@@ -6205,13 +6205,13 @@ FB.copyText = function (text, cb) {
       c.ak = 'solo'; c.at = w.time; setPose(w, h, 'cmd'); c.ab.hx = c.ab.x; c.ab.hy = c.ab.y; // Cain only waves; he moves and fights right away
       h.face = c.ab.f > 0 ? 1 : -1;
     } else {
-      h.face = Math.cos(dir) >= 0 ? 1 : -1; h.lastMove = 0;
-      c.bar = { t0: w.time + CN.SP.LEAD, k: 0, solo: false, bendOn: false, f: h.face };
+      const da = Math.hypot(ax - h.x, ay - h.y) > 6 ? Math.atan2(ay - h.y, ax - h.x) : dir; h.face = Math.cos(da) >= 0 ? 1 : -1; h.lastMove = 0; c.pa = da;
+      c.bar = { t0: w.time + CN.SP.LEAD, k: 0, solo: false, bendOn: false, f: h.face, da };
       setPose(w, h, 'bst');
     }
     return true;
   }
-  const abelAt = (w, h) => { const c = cn(h), b = c.bar; if (b && b.solo) return { x: c.ab.x, y: c.ab.y, f: c.ab.f }; const f = b ? b.f : h.face; return { x: h.x + f * CN.SP.FRONT, y: h.y - CN.MA.UP / K, f }; };
+  const abelAt = (w, h) => { const c = cn(h), b = c.bar; if (b && b.solo) return { x: c.ab.x, y: c.ab.y, f: c.ab.f }; const f = b ? b.f : h.face; if (b && b.da !== undefined) { const d = CN.SP.FRONT + CN.SP.DRIFT * Math.max(0, Math.min(1, (w.time - b.t0) / CN.SP.END_AT)); return { x: h.x + Math.cos(b.da) * d, y: h.y - CN.MA.UP / K + Math.sin(b.da) * d, f }; } return { x: h.x + f * CN.SP.FRONT, y: h.y - CN.MA.UP / K, f }; };
   function barTick(w, h, dt) {
     const c = cn(h), b = c.bar, t = w.time; if (!b) return;
     if ((h.st.stun || h.st.kb) && !b.solo) { c.bar = null; idle(w, h); c.ak = ''; return; }
@@ -6236,10 +6236,11 @@ FB.copyText = function (text, cb) {
     const A = abelAt(w, h), mul = b.solo ? (FB.boon(h, 1, 'solo') > 0 ? 1 : CN.SP.ASIDE) : 1;
     while (b.k < CN.SP.N && e >= (b.k + 1) * 0.1) {
       b.k++; const last = b.k === CN.SP.N, s = A.f;
-      for (const q of targetsNear(w, h, A.x + s * CN.SP.REACH * 0.4, A.y, CN.SP.REACH * 0.6 + 40)) {
-        const fx = (q.x - A.x) * s; if (fx < -6 - q.r || fx > CN.SP.REACH + q.r || Math.abs(q.y - A.y) > CN.SP.HALF_H + q.r) continue;
+      const dc = b.solo ? s : Math.cos(b.da), ds = b.solo ? 0 : Math.sin(b.da);
+      for (const q of targetsNear(w, h, A.x + dc * CN.SP.REACH * 0.4, A.y + ds * CN.SP.REACH * 0.4, CN.SP.REACH * 0.6 + 40)) {
+        const fx = (q.x - A.x) * dc + (q.y - A.y) * ds, lat = Math.abs(-(q.x - A.x) * ds + (q.y - A.y) * dc); if (fx < -6 - q.r || fx > CN.SP.REACH + q.r || lat > CN.SP.HALF_H + q.r) continue;
         spirit(w, h, q, spDps(h) / CN.SP.N * mul);
-        w.status(q, 'slow', { t: CN.SP.SLOW_T + (last ? 0 : 0), amt: CN.SP.SLOW, cn: 1 }); c.last = { e: q, t };
+        w.status(q, 'stun', { t: CN.SP.STUN_T, cn: 1 }); c.last = { e: q, t };
         w.emit('fx', { fx: 'cnbhit', x: q.x + (Math.random() - 0.5) * 16, y: q.y + (Math.random() - 0.5) * 12, tid: q.id, last: last ? 1 : 0 });
       }
       if (last) w.emit('fx', { fx: 'cnlast', x: A.x + s * CN.SP.REACH * 0.6, y: A.y, hid: h.id });
@@ -6268,6 +6269,7 @@ FB.copyText = function (text, cb) {
       if (t >= a.until && !c.bar) recall(w, h, true);
     }
     if (c.ak === 'scy') {
+      if (!c.sc && a.pl === 2) { const q2 = closestTo(w, h, a.x, a.y, 170); if (q2 && U.dist(a, q2) > CN.BB.A_RANGE * 0.7 && Math.hypot(a.x - a.hx, a.y - a.hy) < 30) { const dx = q2.x - a.x, dy = q2.y - a.y, l = Math.hypot(dx, dy), m = 150 * dt; a.x += dx / l * m; a.y += dy / l * m; } } // he steps towards whoever he is swinging at
       if (!c.sc && t - c.at >= CN.BB.A_HIT) {
         c.sc = true; const q = closestTo(w, h, a.x, a.y, CN.BB.A_RANGE + 20);
         if (q && U.dist(a, q) <= CN.BB.A_RANGE + q.r) { spirit(w, h, q, CN.BB.A_BASE + FB.boon(h, 0, 'abel') + CN.BB.A_SC * h.power); w.emit('fx', { fx: 'cnbhit', x: q.x, y: q.y, tid: q.id, last: 0, nm: 1 }); c.last = { e: q, t }; }
