@@ -13582,7 +13582,7 @@ FB.daD = {"idle":[105,105,105,105,105,105,105,105,105,105,105,105,105,105,105,10
       const now = performance.now(), fps = Math.round(N.fr * 1000 / (now - last)); N.fr = 0; last = now;
       if (N.role === 'client') {
         const iv = N.ivs || [], m = iv.length ? iv.reduce((a, b) => a + b, 0) / iv.length : 0, j = iv.length ? Math.sqrt(iv.reduce((a, b) => a + (b - m) ** 2, 0) / iv.length) : 0;
-        el.textContent = 'ping ' + Math.round(N.rtt || 0) + ' ms  jitter ' + Math.round(j) + ' ms  snaps ' + (m ? Math.round(1000 / m) : 0) + '/s  fps ' + fps; N.ivs = [];
+        el.textContent = 'ping ' + Math.round(N.rtt || 0) + ' ms  jitter ' + Math.round(j) + ' ms  buf ' + Math.round(bufHero() * 1000) + '  snaps ' + (m ? Math.round(1000 / m) : 0) + '/s  fps ' + fps; N.ivs = [];
       } else el.textContent = 'HOST  fps ' + fps + '  players ' + (N.remote ? N.remote.size : 0);
     }, 1000);
   }
@@ -13715,13 +13715,18 @@ FB.daD = {"idle":[105,105,105,105,105,105,105,105,105,105,105,105,105,105,105,10
     b.push({ T, x, y }); if (b.length > 8) b.shift();
     e.sa = now; e.px = e.x; e.py = e.y;
   }
-  function clockSample(now, T) { const sm = now - T * 1000; if (N.off === undefined || sm < N.off) N.off = sm; else N.off += (sm - N.off) * 0.01; }
+  function clockSample(now, T) {
+    const sm = now - T * 1000; if (N.off === undefined || sm < N.off) N.off = sm; else N.off += (sm - N.off) * 0.01;
+    // How late did this packet run compared with the fastest ones? Remember the recent worst case (it fades slowly) and size the buffer to cover it.
+    const dev = Math.max(0, sm - N.off); N.pk = Math.max(dev, (N.pk || 0) * 0.985);
+  }
+  const bufHero = () => Math.max(0.11, Math.min(0.32, 0.045 + (N.pk || 0) / 1000 * 1.15));
   N.smooth = function (now) {
     const w = N.world; if (!w || N.off === undefined) return;
     const host = (now - N.off) / 1000;
     for (const e of w.ents) {
       const b = e.buf; if (!b || !b.length || e === w.player) continue;
-      const rt = host - (e.kind === 'hero' ? 0.11 : 0.2);
+      const rt = host - (e.kind === 'hero' ? bufHero() : bufHero() + 0.09);
       let x, y;
       if (rt <= b[0].T) { x = b[0].x; y = b[0].y; }
       else if (rt >= b[b.length - 1].T) { // ran out of snapshots: carry on at the last speed for a moment, then wait
