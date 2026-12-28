@@ -24,6 +24,13 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (/^\/game-\d+\.js$/.test(url.pathname)) { // the game's code, split in parts so each file is small enough for GitHub's web upload
+    fs.readFile(path.join(here, url.pathname.slice(1)), (e, buf) => {
+      if (e) { res.writeHead(404); res.end('Not found'); return; }
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }); res.end(buf);
+    });
+    return;
+  }
   res.writeHead(404); res.end('Not found');
 });
 
