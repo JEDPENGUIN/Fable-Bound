@@ -145,6 +145,10 @@ canvas{image-rendering:pixelated}
 #banner.on,#toast.on{opacity:1}
 #toast{bottom:44%;background:rgba(20,15,28,.9);padding:5px 12px;font-size:14px}
 #respawn{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;background:rgba(20,15,28,.85);border:2px solid var(--bad);padding:10px 22px}
+#respawn.sp{top:clamp(58px,13vh,96px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:5px 12px;font-size:0;text-align:left;border-color:#6d5596}#respawn.sp[hidden]{display:none}#respawn.sp br,#respawn.sp small{display:none}#respawn.sp #respawn-t{font-size:34px;min-width:1.1em;text-align:center}
+#spec{display:flex;align-items:center;gap:9px}#spec[hidden]{display:none}#spec img{width:34px;height:34px;image-rendering:pixelated;border:2px solid var(--gilt)}#spec span{font-size:13px;line-height:1.15;color:var(--muted);min-width:112px}#respawn #spec-n{display:block;font-family:inherit;font-size:19px;font-weight:600;line-height:1.15;color:#f6e8c8;white-space:nowrap}#spec button{width:44px;height:44px;padding:0;font-size:28px;line-height:1;color:#f6e8c8;background:#38274e;border:2px solid #6d5596;cursor:pointer}#spec button:hover{background:#4d3769}#spec button:focus-visible{outline:3px solid #fff}
+@media (orientation:portrait){#respawn.sp{top:190px;gap:8px;padding:4px 8px}body:has(#respawn.sp:not([hidden])) #recap{top:256px}}
+@media (orientation:landscape) and (max-height:520px){#respawn.sp{top:auto;bottom:74px;gap:8px;padding:3px 8px}#spec span{min-width:96px}#respawn #spec-n{font-size:16px}}
 #respawn b{font:48px var(--disp);color:var(--bad)}#respawn small{display:block;color:var(--muted);font-size:12px}
 
 #vitals{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:8px;align-items:flex-end;width:min(330px,44%);z-index:1}
@@ -756,7 +760,7 @@ input:focus{border-color:#f0bc50;outline:none}
   <div id="banner"></div>
   <div id="toast"></div>
   <div id="recap" hidden><div class="rc-h"><div class="rc-t">Incoming damage<br><small>(last death)</small></div><button id="rc-x" aria-label="Close">&#10005;</button></div><div id="rc-rows"></div><div class="rc-f"><span>Total damage: <b id="rc-tot">0</b></span><button id="rc-more" class="btn">Show more</button></div></div>
-  <div id="respawn" hidden>You have fallen<br><b id="respawn-t">0</b><small>Visit the shop while you wait</small></div>
+  <div id="respawn" hidden>You have fallen<br><b id="respawn-t">0</b><small>Visit the shop while you wait</small><div id="spec" hidden><button id="spec-p" type="button" aria-label="Previous ally">&#8249;</button><img id="spec-i" alt=""><span>Watching<b id="spec-n"></b></span><button id="spec-q" type="button" aria-label="Next ally">&#8250;</button></div></div>
   <div id="vitals">
     <div id="hud-face"></div>
     <div class="bars">
@@ -917,6 +921,8 @@ input:focus{border-color:#f0bc50;outline:none}
   <div class="scroll prose" id="changes-body">
     <p>Balance updates only, newest first.</p>
     <h3>Latest</h3>
+    <h4>Aiming and watching</h4>
+    <ul><li>Slow moves now go where your mouse is when they go off, not where it was when you pressed: Captain's Orders, Dead Man's Anchor, throws, leaps, cones and many more. The ghosts of Hivemind do the same and show you a line.</li><li>When you have fallen you can watch your allies: A and D, or a click, for the next one.</li></ul>
     <h4>D'Artagnan</h4>
     <ul><li>En Garde has a timing now. Press once and he draws back, press again when the white ring is inside the gold band: a perfect thrust, with the extra damage the tip of the blade used to give. Three thrusts, a new timing for each, and he is free to move in between.</li></ul>
     <h4>New hero: Beelzebub</h4>

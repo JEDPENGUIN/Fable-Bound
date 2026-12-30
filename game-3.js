@@ -530,6 +530,33 @@
   const cam0 = FB.stlCam; FB.stlCam = (w, me) => { const c = cam0(w, me); if (c && me.stl.f) st(me.id).cam = c; return c; };
 })();
 
+/* Watching your allies while you wait to come back. Only allies, so nobody sees more of the enemy than the team already does.
+   It starts by itself a moment after the fall, with the ally closest to it; A and D, the mouse buttons or the arrows on screen change who is watched. */
+(function () {
+  const S = FB.spec = { who: null, i: -1, dt: 0, lost: 0 }, WAIT = 1.4, STAY = 0.9; // seconds: before it starts, and on an ally who has just fallen
+  let on = false;
+  const list = (w, me) => w.heroes.filter(h => h !== me && h.team === me.team && !h.dummy && !h.dm && !h.bzOf && !h.dead && !h.hidden && !(h.hero === 'ripper' && FB.jkUnseen(h)));
+  const near = (w, me, p) => list(w, me).sort((a, b) => FB.U.dist(a, p) - FB.U.dist(b, p))[0] || null;
+  const off = () => { on = false; S.who = null; S.dt = 0; S.lost = 0; };
+  S.go = function (d) { // the next (1) or the last (-1) ally, in the order of the scoreboard
+    const w = FB.game.world(), me = FB.game.me(); if (!w || !me || !me.dead) return; const L = list(w, me); if (!L.length) return;
+    const all = w.heroes, at = S.who ? all.indexOf(S.who) : d > 0 ? -1 : all.length; on = true; S.lost = 0;
+    for (let k = 1; k <= all.length; k++) { const h = all[((at + d * k) % all.length + all.length) % all.length]; if (L.includes(h)) { S.who = h; try { FB.sfx.play('click'); } catch (_) { } return; } }
+  };
+  S.frame = function (w, me, dt) { // called by the camera every frame: whom to look at, or nobody
+    if (!me.dead || w.winner !== null && w.winner !== undefined) { if (on || S.dt) off(); return null; }
+    S.dt += dt; if (!on) { if (S.dt < WAIT) return null; on = true; S.who = near(w, me, me); return S.who; }
+    const h = S.who && (w.heroes.includes(S.who) ? S.who : null);
+    if (!h || h.dead || !list(w, me).includes(h)) { S.lost += dt; if (!h || S.lost > STAY) { S.who = near(w, me, h || me); S.lost = 0; } } else S.lost = 0;
+    return S.who;
+  };
+  S.hud = function (w, me) {
+    const box = document.getElementById('respawn'), el = document.getElementById('spec'), h = me.dead ? S.who : null; el.hidden = !h; box.classList.toggle('sp', !!h); if (!h) return;
+    const n = document.getElementById('spec-n'), im = document.getElementById('spec-i'), T = { ripper: 'jack', jack: 'jackfrost', lep: 'leprechaun' }, name = FB.HEROES[h.hero].name; if (n.textContent === name) return;
+    n.textContent = name; const P = window.BUILDS_FACES || {}, src = P[T[h.hero] || h.hero]; im.hidden = !src; if (src) im.src = src;
+  };
+})();
+
 /* D'Artagnan: the timing of En Garde (added to his own sheets). */
 (function () {
   const mk = b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; return i; };
@@ -671,8 +698,9 @@
   FB.bzbBody = function (e, moving, w, me) {
     FB.bzbOf(e); _w = w || _w; _me = me; const s = e.bzb, a = act(e), R = e.face > 0;
     const out = (n, el, row, loop, right) => { let i = pick(n, el, loop); if (i < 0) i = D[n].frames - 1; const d = D[n], c = d.feet || d.center; return { im: FB.bzbSheets[n], n, f: i, row: row || 0, fw: d.frame[0], fh: d.frame[1], cx: c[0], fy: c[1], right: right === undefined ? R : right, cols: d.grid_columns || 0 }; };
-    if (a === 'hold') return out(moving ? 'ss_walk' : 'ss_hold', loopT(e, moving ? 'sw' : 'sh'), 0, 1);
-    if (a === 'pest') return out(moving ? 'pest_run' : 'pest_idle', loopT(e, moving ? 'pr' : 'pi'), 0, 1);
+    const dg = age(e, 'dashT'), dsh = dg >= 0 && dg < 235, quick = dsh ? 2.2 : Math.max(0.6, (e.ms || (_w && _w.speedOf ? _w.speedOf(e) : 93) || 93) / 65); // these two walks were drawn for 65 a second: played as fast as he really runs
+    if (a === 'hold') return out(moving || dsh ? 'ss_walk' : 'ss_hold', loopT(e, moving || dsh ? 'sw' : 'sh') * (moving || dsh ? quick : 1), 0, 1);
+    if (a === 'pest') return out(moving || dsh ? 'pest_run' : 'pest_idle', loopT(e, moving || dsh ? 'pr' : 'pi') * (moving || dsh ? quick : 1), 0, 1);
     if (a) return out(BODY[a], age(e, 'act'), 0, LOOP[a]);
     const da = age(e, 'dashT'); if (da >= 0 && da < D.dash.total_ms) return out('dash', da, 0, 0, Math.cos(s.dashA) > 0);
     const bt = age(e, 'beam'); if (bt >= 0) { if (bt < 120) return out('beam_start', bt); if (moving) return Object.assign(out('run', walk(e), 0, 1), { beam: 1 }); return out('beam', bt, e.ammo > 30 ? 0 : e.ammo > 20 ? 1 : e.ammo > 10 ? 2 : 3, 1); }
@@ -787,8 +815,14 @@
       if (a === 'pest' || (a === 'release' && age(e, 'act') < 250)) B.draw(g, 'pest_cloud_back', nw, X, Y, Z, { alpha: Math.min(1, Math.max(0, age(e, 'cloud')) / 350) });
       if (s.tg && age(e, 'beam') >= 120 && !s.tg.dead) { const p = scr(s.tg.x, s.tg.y); B.draw(g, 'beam_lock', nw, p[0], p[1], Z); }
     }
-    run(true);
+    run(true); ghostLine(w, me);
   };
+  function ghostLine(w, me) { // where the ghost will strike: from it to his mouse, until its move has gone off
+    const s = me && his(me) && !me.dead && me.bzb, q = s && s.hv; if (!q || !q.k) return; const t = age(me, 'hv') / 1000, id = FB.bzbGame(q.k), W = FB.WIND[id], sl = FB.BZ.COPY[id], end = V.GROW + V.BORN + Math.max(0.12, (W && W[sl]) || 0.12); if (t < V.FLY || t > end || age(me, 'hvO') >= 0) return;
+    const g = ctx(), a = Math.atan2(me.cmd.ay - q.y, me.cmd.ax - q.x), R = Math.max(60, Math.min(300, FB.HEROES[id].ab[sl].range || 160)), d = Math.min(R, Math.hypot(me.cmd.ax - q.x, me.cmd.ay - q.y)), nw = now(); if (d < 26) return;
+    g.save(); g.globalAlpha = 0.85 * Math.min(1, (t - V.FLY) / 0.2); for (let l = 22 + nw / 30 % 9; l < d; l += 9) { const p = scr(q.x + Math.cos(a) * l, q.y + Math.sin(a) * l); g.fillStyle = '#140a18'; g.fillRect(Math.round(p[0]) - 2, Math.round(p[1]) - 2, 4, 4); g.fillStyle = '#c794ff'; g.fillRect(Math.round(p[0]) - 1, Math.round(p[1]) - 1, 2, 2); }
+    const p = scr(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d); g.strokeStyle = '#140a18'; g.lineWidth = 3; g.beginPath(); g.ellipse(p[0], p[1], 9, 9 * K, 0, 0, 6.283); g.stroke(); g.strokeStyle = '#c794ff'; g.lineWidth = 1; g.stroke(); g.restore();
+  }
   FB.bzbFxDraw = function (w, me) {
     _w = w; _me = me; const g = ctx(), nw = now();
     for (const e of w.heroes) {
@@ -5797,7 +5831,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     curW = w;
     const t = performance.now() / 1000;
     if (me) {
-      let tx = U.lerp(me.px, me.x, alpha), ty = U.lerp(me.py, me.y, alpha);
+      const sp = FB.spec ? FB.spec.frame(w, me, dt) : null; let tx = U.lerp(me.px, me.x, alpha), ty = U.lerp(me.py, me.y, alpha); if (sp) { tx = U.lerp(sp.px, sp.x, alpha); ty = U.lerp(sp.py, sp.y, alpha); } // dead: the camera watches an ally
       const hz = cine && cine.kind === 'haze'; if (hz) { tx = cine.x; ty = cine.y; }
       if (me.rk) { const rk = w.ents.find(q => q.id === me.rk); if (rk) { tx = U.lerp(rk.px, rk.x, alpha); ty = U.lerp(rk.py, rk.y, alpha); } } // the camera rides the rocket
       else if (me.hero === 'stolas' && FB.stlCam(w, me)) { const sc = FB.stlCam(w, me); tx = sc.x; ty = sc.y; }
@@ -5814,7 +5848,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     g.fillStyle = '#0d0a16'; g.fillRect(0, 0, R.vw, R.vh);
     if (camLift > 0) { g.save(); g.translate(0, camLift); const sg = g.createLinearGradient(0, -camLift - 60, 0, 60); sg.addColorStop(0, '#8cc4f4'); sg.addColorStop(1, '#d9eefc'); g.fillStyle = sg; g.fillRect(0, -camLift - 60, R.vw, camLift + 120); }
     g.drawImage(ground, -R.left, -R.top);
-    sky = !!(me && FB.ARENA && U.d2(me.x, me.y, FB.ARENA.x, FB.ARENA.y) < 760 * 760);
+    { const fo = FB.spec && FB.spec.who || me; sky = !!(fo && FB.ARENA && U.d2(fo.x, fo.y, FB.ARENA.x, FB.ARENA.y) < 760 * 760); }
     if (sky) { R.left = Math.round(R.cam.x - R.vw / 2 + jx); R.top = Math.round(R.cam.y * K - R.vh / 2 + jy); } // the arena is off the map, so the camera is free
     if (sky && FB.daSheets) { g.fillStyle = '#0b0e20'; g.fillRect(0, 0, R.vw, R.vh); }
     else if (sky) { // Honorable Duel: the arena floats in the sky above mid
@@ -7067,7 +7101,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
   function startDash(w, me, c, now) {
     let T = DASH[me.hero]; if (!T || me.dead || me.dash || N.pd || me.stam < 1 || me.st.root || me.st.stun || me.st.sleep || me.st.nodash || me.st.hzhold || FB.egOn(me)) return;
     const ml = Math.hypot(c.mx, c.my), ang = ml > 0.05 ? Math.atan2(c.my, c.mx) : Math.atan2((c.ay || me.y) - me.y, (c.ax || me.x) - me.x);
-    if (me.hero === 'beelzebub' && me.bzb) { if (me.bzb.act) return; const j = me.bzb; (j.wm = j.wm || {}).dashT = now; j.own = now + 400; j.dashA = ang; j.dashX = me.x; j.dashY = me.y; }
+    if (me.hero === 'beelzebub' && me.bzb) { if (me.bzb.act && !['hold', 'pest', 'release'].includes(me.bzb.act.name)) return; const j = me.bzb; (j.wm = j.wm || {}).dashT = now; j.own = now + 400; j.dashA = ang; j.dashX = me.x; j.dashY = me.y; }
     if (me.hero === 'stolas' && me.stl) { if (me.stl.act) return; const j = me.stl; (j.wm = j.wm || {}).dashT = now; j.own = now + 400; j.dashA = ang; j.dashX = me.x; j.dashY = me.y; }
     if (me.hero === 'ripper' && me.jk) { if (me.jk.act) return; T = [105, FB.jkBL(me) ? 0.095 : 0.16]; const j = me.jk; (j.wm = j.wm || {}).dashT = now; j.own = now + 400; j.dashA = ang; j.dashX = me.x; j.dashY = me.y; }
     let dist = T[0]; if (me.st.dashdown) dist *= 1 - me.st.dashdown.amt;
@@ -7434,6 +7468,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
       In.keys[code] = true; if (act === 'attack') In.mouse.down = true;
       if (repeat || !live()) return true;
       const h = G.me(), n = +act.slice(-1);
+      if (h.dead && FB.spec && (act === 'left' || act === 'right' || act === 'attack' || act === 'alt')) { FB.spec.go(act === 'left' || act === 'alt' ? -1 : 1); return true; } // dead: the next or the last ally
       if (act === 'ab2' && h.hero === 'cain' && !h.dead && h.ranks[2] > 0 && h.cn && !h.cn.ab.pl && h.cds[2] <= 0 && !In.touch) { const P = FB.cnPlace; P.on = true; P.t0 = performance.now(); P.x0 = In.mouse.x; P.y0 = In.mouse.y; return true; } // Move Aside: hold to pick a spot
       if (act === 'ab0' && FB.stlLeaps(h) && !h.dead && h.ranks[0] > 0 && h.cds[0] <= 0 && !In.touch) { In.leap = code; return true; }
       if (act === 'alt') { if (h.hero === 'beelzebub' && h.bzb && h.bzb.jar && h.bzb.act && h.bzb.act.name === 'hold') { const p = at(); In.command(0, p.x, p.y); } return true; }

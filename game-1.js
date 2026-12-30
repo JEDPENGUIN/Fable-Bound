@@ -518,13 +518,13 @@ FB.copyText = function (text, cb) {
       shout: 'A thousand eyes.',
       build: ['wand', 'extrahealth', 'boots', 'extraspirit', 'mirror', 'boundless'],
       ab: [
-        A('Selective Swarm', 28, 260, 'He holds up a jar, and the bug in it changes in random order every 0.9s. He can walk with it, slowly. Alt fire (right click) or this button again stops the bug and starts it again; your basic attack throws the jar, 1s after the start at the earliest. It breaks in a circle of 60. Bees: every ally in it gets a barrier of 90 (0.7 spirit scaling) for 8s. Flies: every enemy in it takes 12 spirit damage per second (0.13 spirit scaling per second) and has 15% less spirit resist for 8s. Centipede: every enemy in it is silenced for 2.75s.', 'place',
+        A('Selective Swarm', 28, 260, 'He holds up a jar, and the bug in it changes in random order every 0.9s. He can run and dash with it. Alt fire (right click) or this button again stops the bug and starts it again; your basic attack throws the jar, 1s after the start at the earliest. It breaks in a circle of 60. Bees: every ally in it gets a barrier of 90 (0.7 spirit scaling) for 8s. Flies: every enemy in it takes 12 spirit damage per second (0.13 spirit scaling per second) and has 15% less spirit resist for 8s. Centipede: every enemy in it is silenced for 2.75s.', 'place',
           [{ big: 1, text: '+3m radius (half as wide again).' }, { cdSec: 14, text: '-14s cooldown.' }, { more: 1, text: 'A third more of everything: barrier, damage, spirit resist taken and silence.' }]),
-        A('Hivemind', 25, 0, 'Press once: a book opens that only you see. Pick a hero whose fly you have and store their move (never an ultimate). Press again: you throw the book over your shoulder and it flies behind you, while the fly grows into a ghost of that hero and does the move where you aimed. You can walk, attack and use your other moves meanwhile. The copy has no boons, uses your spirit power, and Hivemind takes its cooldown. The fly is not used up, but you have to store a new move. Lose your last fly of that hero and the stored move is gone.', 'line',
+        A('Hivemind', 25, 0, 'Press once: a book opens that only you see. Pick a hero whose fly you have and store their move (never an ultimate). Press again: you throw the book over your shoulder and it flies behind you, while the fly grows into a ghost of that hero and does the move. It aims with your mouse until the move goes off. You can walk, attack and use your other moves meanwhile. The copy has no boons, uses your spirit power, and Hivemind takes its cooldown. The fly is not used up, but you have to store a new move. Lose your last fly of that hero and the stored move is gone.', 'line',
           [{ hv: 1, text: 'The copied move has its boon 1.' }, { hv: 1, text: 'The copied move has its boons 1 and 2.' }, { hv: 1, text: 'The copied move has its boons 1, 2 and 3.' }]),
         A('Eternal Consumption', 0, 0, 'Kills and assists turn enemy heroes into flies that stay with you, without a maximum. Each gives 4% weapon damage, 6 spirit, 40 max health, 2% movement speed or 3% healing (received and given), depending on who it was. When you die, one random fly gets away.', 'self',
           [{ fheal: 1, text: 'Every new fly heals you for 10% of your max health.' }, { fpow: 1, text: 'Every new fly gives 5% spirit power for 20s. Several add up.' }, { more: 1, text: 'All flies give 20% more, the ones you already have too.' }]),
-        A('Pestilence', 150, 95, 'His lantern breaks, he tears off the blindfold and the flies become a mask (3.8s; he cannot be hurt for the first 3s and cannot move). From the moment the blindfold is off, every enemy within 95 gets one stack at once and another every 0.5s, up to 8. Each stack is 10% less healing. Then he walks with the open cloud, 30% slower, for up to 7s; press again to end it early. At the end every marked enemy is torn by his own swarm in quick hits, one for each stack: from 27 spirit damage with 1 stack to 650 (1.6 spirit scaling) with 8. The healing cut stays 10s after the last hit.', 'self',
+        A('Pestilence', 150, 95, 'His lantern breaks, he tears off the blindfold and the flies become a mask (3.8s; he cannot be hurt for the first 3s and cannot move). From the moment the blindfold is off, every enemy within 95 gets one stack at once and another every 0.5s, up to 8. Each stack is 10% less healing. Then he runs with the open cloud at full speed, and can dash, for up to 7s; press again to end it early. At the end every marked enemy is torn by his own swarm in quick hits, one for each stack: from 27 spirit damage with 1 stack to 650 (1.6 spirit scaling) with 8. The healing cut stays 10s after the last hit.', 'self',
           [{ slow: 1, text: 'Every stack also slows by 8% (64% with 8 stacks).' }, { cdSec: 30, text: '-30s cooldown.' }, { more: 1, text: '+125 spirit damage and +1.4 spirit scaling with 8 stacks, less with fewer.' }]),
       ],
     },
@@ -2033,6 +2033,7 @@ FB.copyText = function (text, cb) {
       if (h.pass.shield && this.time - h.lastDmg > 8 && h.shield < 220) h.shield = 220;
       if (h.pass.aura) for (const a of this.alliesIn(h.team, h.x, h.y, 150)) a.st.aura = { t: 0.3 };
 
+      if (h.trk > this.time && !h.st.stun && !h.st.kb) FB.reaim(h, h.x, h.y); // he turns with the mouse during the wind-up
       if (h.casting && h.casting.noint && (h.st.stun || h.st.kb) && !(h.st.stone || h.st.coffin)) { // Sword of Promised Victory cannot be interrupted
         h.casting.t -= dt; if (h.casting.t <= 0) { const f = h.casting.fn; h.casting = null; f(); } return;
       }
@@ -2780,6 +2781,10 @@ FB.copyText = function (text, cb) {
     }
   };
 
+  /* Slow moves are aimed when they go off, not when the button is pressed. FB.WIND: seconds from the press until then [Q, E, R, F]; he turns with the mouse that long.
+     FB.reaim gives the aim of this moment. Bots keep the aim of the press, so they are as strong as before. A ghost of Hivemind aims with Beelzebub's mouse. */
+  FB.WIND = { red: [0, 0, 0, 0.48], billy: [0.19], horseman: [0.215, 0, 0.225, 0.38], lep: [0, 0, 0, 0.25], lady: [0.5, 0, 0.3], medusa: [0.23, 0.255, 0.285], sandman: [0.2], mouse: [0.4, 0.215], wukong: [0.5, 0.63], ripper: [0.35], hook: [0.585, 0, 0, 1.05], rabbit: [0, 0, 0.19], cluck: [0.504], cain: [0.16, 0.28], bigfoot: [0.21] };
+  FB.reaim = (h, ax, ay) => { const c = h.cmd, live = !h.bot && c && Math.hypot(c.ax - h.x, c.ay - h.y) > 4, x = live ? c.ax : ax, y = live ? c.ay : ay, dir = Math.atan2(y - h.y, x - h.x); if (live) { h.face = Math.cos(dir) >= 0 ? 1 : -1; if (h.anim && h.anim.a !== undefined) h.anim.a = dir; } return { x, y, dir }; };
   FB.hx = { dashTo, aimPoint, burst };
   const C = FB.CX = {
     red: [
@@ -2839,6 +2844,7 @@ FB.copyText = function (text, cb) {
         w.after(0.3, () => { if (w.alive(h)) w.emit('fx', { fx: 'flare', x: h.x, y: h.y, hid: h.id }); }); // the flare leaves the gun pointing at the sky
         w.after(0.48, () => {
           if (!w.alive(h)) return;
+          dir = FB.reaim(h, ax, ay).dir;
           const ox = h.x, oy = h.y, r = h.ranks[3], d = 150 + FB.boon(h, 3, 'dmg') + h.power * (1 + FB.boon(h, 3, 'scale'));
           w.proj(h, { dir, kind: 'wolf', speed: 430, range: 700, r: 30, pierce: true, onHit: e => {
             w.damage(h, e, d, 'magic', { ability: true }); w.emit('fx', { fx: 'wolfbite', x: e.x, y: e.y });
@@ -2856,7 +2862,7 @@ FB.copyText = function (text, cb) {
         if (c.n <= 0) return false;
         c.n--; if (!(c.rec > 0)) c.rec = FB.cdOf(h, 0);
         h.cds[0] = c.n > 0 ? 3 : c.rec; // 3s between charges; with none left, the wait for the next one
-        const p = aimPoint(h, ax, ay, 170), hp = 100 + h.maxhp * 0.1;
+        let p = aimPoint(h, ax, ay, 170); const hp = 100 + h.maxhp * 0.1;
         const dps = 34 + FB.boon(h, 0, 'dps') + h.power * 0.42, fr = 1 + FB.boon(h, 0, 'fr'), atk = 0.9 / fr;
         const land = (x, y) => {
           w.emit('fx', { fx: 'turretland', x, y });
@@ -2878,7 +2884,7 @@ FB.copyText = function (text, cb) {
         };
         // He lobs a wrapped present; the turret pops out when it lands and needs a moment to wake up.
         h.anim = { name: 'turret', t: 0.405, keep: true, a: Math.atan2(p.y - h.y, p.x - h.x) }; // he reaches into the bag on his back, pulls out a turret, then throws it
-        w.after(0.19, () => { if (w.alive(h)) w.lob(h, p.x, p.y, 0.6, 'gift', land); });
+        w.after(0.19, () => { if (w.alive(h)) { const q = FB.reaim(h, ax, ay); p = aimPoint(h, q.x, q.y, 170); w.lob(h, p.x, p.y, 0.6, 'gift', land); } });
         return 'hold'; // the charge system sets the cooldown
       },
       // E: Toy Soldier. Signal a helper to follow an ally hero (spirit resist and a fading burst of speed) or a trooper (heal, damage and resists).
@@ -3034,11 +3040,11 @@ FB.copyText = function (text, cb) {
       // Q: Ravage. A stomp grabs the nearest hero, holds them overhead and throws them where you aim; with nobody there, the earth throws itself.
       // He holds for a good while so you can aim (a ring shows where it lands); press Q again to throw at once.
       (w, h, ax, ay, dir0) => {
-        const dir = dir0, HOLD = 2.4;
+        let dir = dir0; const HOLD = 2.4;
         h.face = Math.cos(dir) >= 0 ? 1 : -1;
         h.anim = { name: 'ravage', t: 0.38, keep: true };
         h.casting = { t: 0.21, slow: 0, fn: () => {
-          if (!w.alive(h)) return;
+          if (!w.alive(h)) return; dir = FB.reaim(h, ax, ay).dir;
           const rad = 60 + (FB.boon(h, 0, 'rad') ? 5 : 0), cx = h.x + Math.cos(dir) * 70, cy = h.y + Math.sin(dir) * 70;
           const dmg = 55 + FB.boon(h, 0, 'dmg') + h.dmg * 0.7, sp = 35 + h.power * 1.1;
           w.emit('fx', { fx: 'bfstomp', x: h.x, y: h.y, a: dir, r: rad, hid: h.id }); w.emit('fx', { fx: 'shake', x: cx, y: cy, v: 8 });
@@ -3188,9 +3194,9 @@ FB.copyText = function (text, cb) {
       // Q: Pumpkin Bomb (mounted) / Severed Offering (on foot)
       (w, h, ax, ay, dir) => {
         if (h.mounted) {
-          const p = aimPoint(h, ax, ay, 220), d = 35 + FB.boon(h, 0, 'pd') + h.power * (0.55 + FB.boon(h, 0, 'ps'));
+          let p = aimPoint(h, ax, ay, 220); const d = 35 + FB.boon(h, 0, 'pd') + h.power * (0.55 + FB.boon(h, 0, 'ps'));
           h.anim = { name: 'headtoss', t: 0.55, a: dir, keep: true }; h.face = Math.cos(dir) >= 0 ? 1 : -1;
-          w.after(0.215, () => { if (!w.alive(h)) return; // he lifts his own head off and hurls it
+          w.after(0.215, () => { if (!w.alive(h)) return; { const q = FB.reaim(h, ax, ay); p = aimPoint(h, q.x, q.y, 220); } // he lifts his own head off and hurls it
             w.lob(h, p.x, p.y, 0.45, 'pumpkin', (x, y) => {
               burst(w, h, x, y, 55, d, 'magic', e => FB.hmBurn(w, h, e, 3), '#ff9d2e');
               w.emit('fx', { fx: 'headret', x, y, hid: h.id, t: 0.4 }); // ...and it flies home, bursting into flame on his shoulders
@@ -3202,7 +3208,7 @@ FB.copyText = function (text, cb) {
           const reach = 50, base = 50 + h.power * 0.3, rend = FB.boon(h, 0, 'rend'); // the sheet's sweep is a ring of 50 around him
           h.anim = { name: 'rend', t: 0.475, a: dir, keep: true }; h.face = Math.cos(dir) >= 0 ? 1 : -1;
           w.after(0.215, () => {
-            if (!w.alive(h)) return;
+            if (!w.alive(h)) return; dir = FB.reaim(h, ax, ay).dir;
             w.emit('fx', { fx: 'flamesweep', x: h.x, y: h.y, a: dir, r: reach, hid: h.id });
             const swept = new Set();
             for (const e of w.enemiesIn(h.team, h.x, h.y, reach + 10)) {
@@ -3245,7 +3251,7 @@ FB.copyText = function (text, cb) {
         if (h.mounted) {
           // A precise bolt: whoever it lands on is branded with a pumpkin face and burns while marked.
           h.anim = { name: 'bolt', t: 0.44, a: dir, keep: true }; h.face = Math.cos(dir) >= 0 ? 1 : -1;
-          w.after(0.225, () => { if (!w.alive(h)) return; w.proj(h, { dir, kind: 'mirror', speed: 700, range: 540, r: 9, onHit: t => {
+          w.after(0.225, () => { if (!w.alive(h)) return; dir = FB.reaim(h, ax, ay).dir; w.proj(h, { dir, kind: 'mirror', speed: 700, range: 540, r: 9, onHit: t => {
             if (t.kind === 'tower' || t.kind === 'core') return;
             if (h.mark) clearMark(w, h);
             h.mark = { t, until: w.time + 5, next: w.time + 0.5 };
@@ -3256,10 +3262,9 @@ FB.copyText = function (text, cb) {
           return true;
         }
         // On foot: slam the blade down. A flaming pillar rises where you aim, after a wind-up.
-        const p = aimPoint(h, ax, ay, 300), d = 65 + FB.boon(h, 2, 'xd') + h.power * (0.8 + FB.boon(h, 2, 'xs')), slow = FB.boon(h, 2, 'slow');
-        w.emit('fx', { fx: 'mark', x: p.x, y: p.y, c: '#ff8a1f' }); w.emit('fx', { fx: 'mark', x: p.x, y: p.y, c: '#ffd23f' });
+        let p = aimPoint(h, ax, ay, 300); const d = 65 + FB.boon(h, 2, 'xd') + h.power * (0.8 + FB.boon(h, 2, 'xs')), slow = FB.boon(h, 2, 'slow');
         h.anim = { name: 'strike', t: 0.59, keep: true }; h.face = Math.cos(dir) >= 0 ? 1 : -1;
-        w.after(0.29, () => w.emit('fx', { fx: 'pillarwarn', x: p.x, y: p.y }));
+        h.trk = h.bot ? 0 : w.time + 0.29; w.after(0.29, () => { if (!w.alive(h)) return; const q = FB.reaim(h, ax, ay); p = aimPoint(h, q.x, q.y, 300); w.emit('fx', { fx: 'mark', x: p.x, y: p.y, c: '#ff8a1f' }); w.emit('fx', { fx: 'mark', x: p.x, y: p.y, c: '#ffd23f' }); w.emit('fx', { fx: 'pillarwarn', x: p.x, y: p.y }); }); // from the warning on the spot is fixed
         h.casting = { t: 0.81, slow: 0.25, fn: () => {
           w.emit('fx', { fx: 'firecrack', x: h.x, y: h.y, tx: p.x, ty: p.y, t: 0.3 });
           w.emit('fx', { fx: 'pillar', x: p.x, y: p.y, t: 0.6 }); w.emit('fx', { fx: 'slash', x: h.x, y: h.y, a: U.ang(h, p), r: 60, c: '#ff8a1f' });
@@ -3279,7 +3284,7 @@ FB.copyText = function (text, cb) {
         if (h.mounted) {
           h.anim = { name: 'fling', t: 0.555, a: dir, keep: true }; h.face = Math.cos(dir) >= 0 ? 1 : -1;
           h.casting = { t: 0.38, slow: 0, fn: () => {
-            if (!w.alive(h)) return;
+            if (!w.alive(h)) return; dir = FB.reaim(h, ax, ay).dir;
             h.face = Math.cos(dir) >= 0 ? 1 : -1;
             w.proj(h, { dir, kind: 'coffin', speed: 720, range: 440, r: 17, heroesOnly: true, onHit: t => coffinGrab(w, h, t), onEnd: p => {
               // A miss: the chains drag it back.
@@ -3362,11 +3367,10 @@ FB.copyText = function (text, cb) {
       },
       // F: Pot of Gold. A rainbow drops the pot where you aimed. It slams down, then buffs allies like a banner.
       (w, h, ax, ay, dir) => {
-        const p = aimPoint(h, ax, ay, 300), R = (20 + FB.boon(h, 3, 'rad')) * 4.1, dur = 12 + FB.boon(h, 3, 'dur'), spd = 5 + FB.boon(h, 3, 'ms'), dr = 0.15 + FB.boon(h, 3, 'dr');
+        let p = aimPoint(h, ax, ay, 300); const R = (20 + FB.boon(h, 3, 'rad')) * 4.1, dur = 12 + FB.boon(h, 3, 'dur'), spd = 5 + FB.boon(h, 3, 'ms'), dr = 0.15 + FB.boon(h, 3, 'dr');
         const d = 200 + FB.boon(h, 3, 'pd') + h.power * 0.9, FALL = 0.7;
         h.face = Math.cos(dir) >= 0 ? 1 : -1; h.anim = { name: 'pot', t: 0.76, keep: true }; h.casting = { t: 0.5, slow: 0.3, fn: () => {} };
-        w.emit('fx', { fx: 'mark', x: p.x, y: p.y, c: '#ffd700' });
-        w.after(0.25, () => { if (w.alive(h)) w.emit('fx', { fx: 'rainbowfall', x: p.x, y: p.y, t: FALL, r: R }); });
+        w.after(0.25, () => { if (w.alive(h)) { const q = FB.reaim(h, ax, ay); p = aimPoint(h, q.x, q.y, 300); w.emit('fx', { fx: 'mark', x: p.x, y: p.y, c: '#ffd700' }); } if (w.alive(h)) w.emit('fx', { fx: 'rainbowfall', x: p.x, y: p.y, t: FALL, r: R }); });
         w.after(0.25 + FALL, () => {
           if (!w.alive(h)) return;
           w.emit('fx', { fx: 'potslam', x: p.x, y: p.y, r: R });
@@ -3458,7 +3462,7 @@ FB.copyText = function (text, cb) {
         for (const b of w.ents.filter(e => e.kind === 'deploy' && e.sub === 'bubble' && e.owner === h && !e.dead)) w.kill(b, null);
         h.bpop = 0;
         const life = 8.5 + FB.boon(h, 0, 'bdur');
-        w.after(0.5, () => { if (!w.alive(h)) return; // she raises both arms, water gathers behind her and forms the four bubbles
+        w.after(0.5, () => { if (!w.alive(h)) return; dir = FB.reaim(h, ax, ay).dir; // she raises both arms, water gathers behind her and forms the four bubbles
         for (let i = 0; i < 4; i++) {
           const a = dir + (i - 1.5) * 0.3, dist = 140 + (i % 2) * 50, tx = h.x + Math.cos(a) * dist, ty = h.y + Math.sin(a) * dist;
           w.lob(h, tx, ty, 0.3 + 0.03 * i, 'bubble', (x, y) => {
@@ -3497,23 +3501,24 @@ FB.copyText = function (text, cb) {
       },
       // R: Piercing Wave, two side waves that drag foes into the crash.
       (w, h, ax, ay) => {
-        const P = aimPoint(h, ax, ay, 380), hit = new Set(), speed = 330, base = U.ang(h, P);
+        let P = aimPoint(h, ax, ay, 380), base = U.ang(h, P); const hit = new Set(), speed = 330;
         h.face = P.x >= h.x ? 1 : -1; h.anim = { name: 'pierce', t: 0.6, keep: true }; const Z = 0.3; // one hand held out, the waves form, then rush
         w.emit('fx', { fx: 'wavegather', hid: h.id, a: base, t: Z });
         const popR = 55 * (1 + FB.boon(h, 2, 'pool')), near = FB.boon(h, 2, 'push') ? w.ents.filter(e => e.kind === 'deploy' && e.sub === 'bubble' && e.owner === h && !e.dead && U.dist(e, h) < 460) : [];
+        w.after(Z, () => { if (!w.alive(h)) return; { const q = FB.reaim(h, ax, ay); P = aimPoint(h, q.x, q.y, 380); base = U.ang(h, P); }
         let T = 0;
         for (const side of [-1, 1]) {
           const sx0 = h.x + Math.cos(base + side * Math.PI / 2) * 70, sy0 = h.y + Math.sin(base + side * Math.PI / 2) * 70, d = Math.max(60, U.dist({ x: sx0, y: sy0 }, P)), a = Math.atan2(P.y - sy0, P.x - sx0);
           T = Math.max(T, d / speed);
-          w.after(Z, () => { if (w.alive(h)) w.proj(h, { x: sx0, y: sy0, dir: a, kind: 'tidewave', speed, range: d, r: 38, pierce: true, onHit: e => {
+          { w.proj(h, { x: sx0, y: sy0, dir: a, kind: 'tidewave', speed, range: d, r: 38, pierce: true, onHit: e => {
             if (hit.has(e)) return; hit.add(e);
             w.damage(h, e, 60 + FB.boon(h, 2, 'wdmg') + h.power * 0.75, 'magic', { ability: true });
             if (w.alive(e)) w.knockback(e, U.ang(e, P), Math.min(220, Math.max(0, U.dist(e, P) - 14)));
-          } }); });
+          } }); }
         }
-        w.after(Z, () => { for (const b of near) b.push = { x: P.x, y: P.y, t: T + 0.1 }; }); // Boon 3: the waves carry nearby bubbles into the crash
-        w.after(Z + T, () => w.emit('fx', { fx: 'wavecrash', x: P.x, y: P.y }));
-        w.after(Z + T + 0.12, () => {
+        for (const b of near) b.push = { x: P.x, y: P.y, t: T + 0.1 }; // Boon 3: the waves carry nearby bubbles into the crash
+        w.after(T, () => w.emit('fx', { fx: 'wavecrash', x: P.x, y: P.y }));
+        w.after(T + 0.12, () => {
           if (!w.alive(h)) return;
           burst(w, h, P.x, P.y, 90, 90 + FB.boon(h, 2, 'dmg') + h.power * 0.6, 'magic', null, '#8fd8ff');
           w.emit('fx', { fx: 'tidesplash', x: P.x, y: P.y, big: true });
@@ -3521,6 +3526,7 @@ FB.copyText = function (text, cb) {
           w.zone(h, { x: P.x, y: P.y, r: popR, dur: 2 + FB.boon(h, 2, 'pdur'), every: 0.3, kind: 'tide', small: true, onTick: z => { // Boon 2: the pool lasts 4s
             for (const e of w.enemiesIn(h.team, z.x, z.y, z.r)) w.status(e, 'slow', { t: 0.5, amt: 0.23 });
           } });
+        });
         });
       },
       // F: Sword of Promised Victory. A long, readable wind-up you cannot be interrupted in, then one massive horizontal slash.
@@ -3553,7 +3559,7 @@ FB.copyText = function (text, cb) {
       (w, h, ax, ay, dir) => {
         h.face = Math.cos(dir) >= 0 ? 1 : -1; h.anim = { name: 'kiss', t: 0.51, a: dir, keep: true };
         let refunded = false;
-        w.after(0.23, () => { if (!w.alive(h)) return; w.proj(h, { dir, kind: 'serpkiss', speed: 520, range: 430, r: 17, pierce: true, onHit: e => {
+        w.after(0.23, () => { if (!w.alive(h)) return; dir = FB.reaim(h, ax, ay).dir; w.proj(h, { dir, kind: 'serpkiss', speed: 520, range: 430, r: 17, pierce: true, onHit: e => {
           const st = e.st.petri ? e.st.petri.n : 0; // stacks the target already carries
           w.damage(h, e, 50 + h.power * 0.8 + st * (FB.boon(h, 0, 'xd') + h.power * FB.boon(h, 0, 'xs')), 'magic', { ability: true }); // Boon 1: extra damage per stack
           if (!w.alive(e)) return;
@@ -3565,10 +3571,10 @@ FB.copyText = function (text, cb) {
       // E: Stone Construct. She stomps her staff; the floor cracks and bulges, then pillars erupt one after another, and later sink back into the dirt.
       (w, h, ax, ay, dir) => {
         h.face = Math.cos(dir) >= 0 ? 1 : -1; h.anim = { name: 'wave', t: 0.56, keep: true };
-        const cs = Math.cos(dir), sn = Math.sin(dir), hit = new Set(), base = 70 + h.power * 2.0;
+        let cs, sn; const hit = new Set(), base = 70 + h.power * 2.0;
         w.emit('fx', { fx: 'stompwind', id: h.id, x: h.x, y: h.y });
         h.casting = { t: 0.255, slow: 0.2, fn: () => {
-          if (!w.alive(h)) return;
+          if (!w.alive(h)) return; dir = FB.reaim(h, ax, ay).dir; cs = Math.cos(dir); sn = Math.sin(dir);
           w.emit('fx', { fx: 'stomp', x: h.x + cs * 30, y: h.y + sn * 30 });
           for (let i = 0; i < 9; i++) { // nine pillars, one every 42px and 70ms; each cracks the floor for 0.26s, then erupts
             const px = h.x + cs * (58 + i * 42), py = h.y + sn * (58 + i * 42), t0 = i * 0.07, row = i % 3;
@@ -3595,10 +3601,10 @@ FB.copyText = function (text, cb) {
         if (c.n <= 0) return false;
         c.n--; if (!(c.rec > 0)) c.rec = FB.cdOf(h, 2);
         h.cds[2] = c.n > 0 ? 6 : c.rec; // 6s between charges; with none left, the wait for the next one
-        const p = aimPoint(h, ax, ay, 380); h.anim = { name: 'snake', t: 0.5, a: dir, keep: true }; h.face = Math.cos(dir) >= 0 ? 1 : -1;
+        let p = aimPoint(h, ax, ay, 380); h.anim = { name: 'snake', t: 0.5, a: dir, keep: true }; h.face = Math.cos(dir) >= 0 ? 1 : -1;
         w.emit('fx', { fx: 'sandpuff', x: h.x, y: h.y });
         h.casting = { t: 0.285, slow: 0.3, fn: () => {
-          if (!w.alive(h)) return;
+          if (!w.alive(h)) return; { const q = FB.reaim(h, ax, ay); p = aimPoint(h, q.x, q.y, 380); }
           w.lob(h, p.x, p.y, 0.55, 'snakeproj', (x, y) => {
             const foes = w.enemiesIn(h.team, x, y, 50).filter(e => w.targetable(h, e) && e.kind !== 'deploy');
             const t = foes.find(e => e.kind === 'hero') || foes[0];
@@ -3670,7 +3676,7 @@ FB.copyText = function (text, cb) {
         const range = 190, base = 65 + h.power * 2.2, sl = 1 + FB.boon(h, 0, 'sleep'), opts = { thr: 100 + FB.boon(h, 0, 'thr'), rd: FB.boon(h, 0, 'rd') };
         h.face = Math.cos(dir) >= 0 ? 1 : -1; h.anim = { name: 'sand', t: 0.525, a: dir, keep: true };
         w.after(0.2, () => { // the staff lifts and lights up, then the sand pours from its tip
-          if (!w.alive(h)) return;
+          if (!w.alive(h)) return; dir = FB.reaim(h, ax, ay).dir;
           w.emit('fx', { fx: 'sandfan', x: h.x + h.face * 8, y: h.y, a: dir, r: range, z: 27 });
           for (const e of w.enemiesIn(h.team, h.x, h.y, range)) {
             let da = Math.abs(Math.atan2(e.y - h.y, e.x - h.x) - dir); da = Math.min(da, Math.PI * 2 - da);
@@ -3749,6 +3755,7 @@ FB.copyText = function (text, cb) {
         h.face = Math.cos(dir) >= 0 ? 1 : -1; h.anim = { name: 'ding', t: 0.66, a: dir, keep: true }; w.emit('fx', { fx: 'msanim', hid: h.id, name: 'ding', a: dir, d: 0.66 });
         w.emit('fx', { fx: 'bell', hid: h.id, x: h.x, y: h.y, f: h.face, a: dir }); w.after(0.38, () => { if (w.alive(h)) w.emit('text', { x: h.x, y: h.y - 30, text: 'DING', c: '#ffd23f' }); });
         h.casting = { t: 0.4, slow: 0.3, fn: () => { // a bell forms above him, he whacks it with his cane, it dings and the sound fires
+          dir = FB.reaim(h, ax, ay).dir;
           const mx = FB.mxk(h, 0), len = (192 + FB.boon(h, 0, 'rng')) * mx, hw = 33 * mx, co = Math.cos(dir), si = Math.sin(dir);
           const d = 115 + h.power * 1.15 + FB.boon(h, 0, 'dmg');
           const TT = FB.MSE.TT; // the wave now travels, and hits whoever it reaches when the front gets there
@@ -3769,9 +3776,9 @@ FB.copyText = function (text, cb) {
       },
       // E: Tuning Fork. Thrown like a turret; impact damage, then small bursts around it.
       (w, h, ax, ay) => {
-        const p = aimPoint(h, ax, ay, 200);
+        let p = aimPoint(h, ax, ay, 200);
         h.face = p.x >= h.x ? 1 : -1; h.anim = { name: 'fork', t: 0.42, a: Math.atan2(p.y - h.y, p.x - h.x), keep: true }; w.emit('fx', { fx: 'msanim', hid: h.id, name: 'fork', a: Math.atan2(p.y - h.y, p.x - h.x), d: 0.42 });
-        w.after(0.215, () => { if (!w.alive(h)) return; // he reaches back, grabs the fork and throws it
+        w.after(0.215, () => { if (!w.alive(h)) return; { const q = FB.reaim(h, ax, ay); p = aimPoint(h, q.x, q.y, 200); } // he reaches back, grabs the fork and throws it
         w.lob(h, p.x, p.y, 0.55, 'forkproj', (x, y) => {
           const b3 = FB.boon(h, 1, 'imp');
           const f = deploy(w, h, 'fork', { x, y }, { hp: 160, maxhp: 160, life: 15, r: 7, ping: 1, onDeath: e => w.emit('fx', { fx: 'forkbreak', x: e.x, y: e.y }), tick: (e, dt) => {
@@ -4593,7 +4600,7 @@ FB.copyText = function (text, cb) {
   const wrapFns = (o, keys, run) => { for (const k of keys) if (typeof o[k] === 'function' && !o[k]._w) { const f = o[k]; o[k] = function () { const a = arguments, t = this; return run(() => f.apply(t, a)); }; o[k]._w = 1; } };
   FB.cast = function (w, h, slot, ax, ay) {
     { const ab = FB.HEROES[h.hero] && FB.HEROES[h.hero].ab[slot]; if (ab) h.lastAb = { name: ab.name, t: w.time }; }
-    const run = imbueCtx(w, h, slot), call = () => FB.cast0(w, h, slot, ax, ay);
+    const run = imbueCtx(w, h, slot), call = () => { const r = FB.cast0(w, h, slot, ax, ay), W = FB.WIND[h.hero]; if (r !== false && W && W[slot] && !h.bot) h.trk = w.time + W[slot]; return r; };
     w.healSrc = h;
     try {
       if (!run) return call();
@@ -4698,11 +4705,11 @@ FB.copyText = function (text, cb) {
     const hc = FB.boon(h, 0, 'heatback'); if (hc) cool(h, hc * 100); // Boon 2: a quarter of the heat is gone on landing
   }
   function sunStaff(w, h, ax, ay, dir) {
-    const pow = h.power, p = X.aimPoint(h, ax, ay, 340), dist = Math.max(70, Math.hypot(p.x - h.x, p.y - h.y)), ang = Math.atan2(p.y - h.y, p.x - h.x);
+    const pow = h.power; let p, dist, ang; const spot = (x, y) => { p = X.aimPoint(h, x, y, 340); dist = Math.max(70, Math.hypot(p.x - h.x, p.y - h.y)); ang = Math.atan2(p.y - h.y, p.x - h.x); }; spot(ax, ay);
     h.anim = { name: 'sunstaff', t: 1.0, keep: true }; h.face = Math.cos(ang) >= 0 ? 1 : -1; h.lastMove = 0;
     w.emit('fx', { fx: 'staffgrow', x: h.x, y: h.y, hid: h.id });
     h.casting = { t: 0.5, slow: 0, noint: true, fn: () => { // the staff grows, is planted, and he pushes off it
-      if (!w.alive(h)) return;
+      if (!w.alive(h)) return; { const q = FB.reaim(h, ax, ay); spot(q.x, q.y); }
       w.emit('fx', { fx: 'burst', x: h.x, y: h.y, r: 26, c: '#e8c468' });
       X.dashTo(w, h, ang, dist, 0.45, { hop: true, end: () => { if (w.alive(h)) sunLand(w, h, pow); } });
     } };
@@ -4732,7 +4739,7 @@ FB.copyText = function (text, cb) {
       if (!w.alive(h)) return;
       X.dashTo(w, h, dir + PI, 38, 0.28, { hop: true });
       h.casting = { t: 0.28, slow: 0, noint: true, fn: () => {
-        if (!w.alive(h)) return;
+        if (!w.alive(h)) return; dir = FB.reaim(h, h.x + Math.cos(dir) * 100, h.y + Math.sin(dir) * 100).dir;
         smoke(w, h.x, h.y, 26);
         let caught = null, done = false, rd = dir;
         const stop = () => { if (h.dash) h.dash.t = 0; };
@@ -5197,6 +5204,7 @@ FB.copyText = function (text, cb) {
     const el = w.time - a.t0; a.c.t = Math.max(0.2, a.dur - el + 0.2); // this clock ends the move, not the cast
     if ((a.name === 'fang' || a.name === 'cc') && el >= a.dur) { done(h); return; }
     if (a.name === 'fang') {
+      if (!a.go && !h.bot) a.dir = FB.reaim(h, h.x + Math.cos(a.dir) * 100, h.y + Math.sin(a.dir) * 100).dir; // he turns with the mouse until he lunges
       if (el >= J.FANG.T0 && !a.go) { a.go = true; a.x0 = h.x; a.y0 = h.y; X.dashTo(w, h, a.dir, J.FANG.DIST, J.FANG.T1 - J.FANG.T0); }
       if (el >= J.FANG.HIT && el <= J.FANG.T1 + 0.05) {
         let n = 0;
@@ -5490,6 +5498,7 @@ FB.copyText = function (text, cb) {
       s.act = null; s.bro = 0; if (s.f) s.f = null; letGo(w, h); s.hits = []; return;
     }
     const el = w.time - a.t0, G = SN.ULT; a.c.t = Math.max(0.2, a.dur - el + 0.2); const over = el >= a.dur - 1e-6;
+    if (!a.go && !h.bot && (a.name === 'fan' || a.name === 'throw' || a.name === 'wings')) a.dir = FB.reaim(h, h.x + Math.cos(a.dir) * 100, h.y + Math.sin(a.dir) * 100).dir; // she turns with the mouse until it leaves her hand
     switch (a.name) {
       case 'on': if (el >= SN.MASK.ON && !a.go) { a.go = 1; swap(w, h, true, true); } if (over) done(h); break;
       case 'off': if (el >= SN.MASK.OFF && !a.go) { a.go = 1; swap(w, h, false, true); } if (over) done(h); break;
@@ -5671,11 +5680,11 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
   const BZ = FB.BZ = {
     BEAM: { RANGE: 150, START: 0.12, WALK: 1, PROC: 3 },            // 9.3 hits a second, 3.74 a hit, 40 light and 2.8s are in HEROES / WEAPONS. WALK: 1 = he walks at full speed while the beam is on, 0 = he stands still. PROC: item effects "on hit" count every 3rd hit
     DASH: { DIST: 85, T0: 0.03, T: 0.16 },
-    JAR: { GRAB: 0.225, CAST: 1, SPIN: 0.9, WALK: 65 / 93, TOSS: 0.44, REL: 0.17, FLY: 0.5, RANGE: 260, R: 60, BIG: 1.5, MORE: 1.3333,   // START walk, fly, range, radius
+    JAR: { GRAB: 0.225, CAST: 1, SPIN: 0.9, WALK: 1, TOSS: 0.44, REL: 0.17, FLY: 0.5, RANGE: 260, R: 60, BIG: 1.5, MORE: 1.3333,   // START walk, fly, range, radius
       BEES: { SHIELD: 90, SP: 0.7, T: 8 }, FLIES: { DPS: 12, SP: 0.13, DOWN: 0.15, T: 8, TICK: 0.5 }, CENT: { SIL: 2.75, AT: 0.45 } },
     HIVE: { OPEN: 0.42, STORE: 0.41, FREE: 0.06, FRONT: 46, FLY: 0.30, GROW: 0.65, BORN: 0.5, GONE: 0.4, BACK: 0.48, END: 0.56, LONGEST: 9 },   // FLY, GROW: seconds after the book is thrown. BACK: the fly goes home, END: the book falls apart
     FLY: { ARRIVE: 1.1, POWER: 0.05, POWER_T: 20, HEAL: 0.10, MORE: 1.2, BUFFS: T.BUFFS, GIVE: T.GIVE },                              // START the values in BUFFS
-    PEST: { CHARGE: 0.62, SWARM: 2.4, STACK0: 0.76, MASK: 1.96, BURST: 0.8, CLOUD: 7, REL: 0.25, WALK: 65 / 93, R: 95, EVERY: 0.5, MAX: 8, HEAL: 0.10, NOHEAL: 10, SLOW: 0.08, TABLE: T.PEST },   // START walk
+    PEST: { CHARGE: 0.62, SWARM: 2.4, STACK0: 0.76, MASK: 1.96, BURST: 0.8, CLOUD: 7, REL: 0.25, WALK: 1, R: 95, EVERY: 0.5, MAX: 8, HEAL: 0.10, NOHEAL: 10, SLOW: 0.08, TABLE: T.PEST },   // START walk
     ACTS: ['', 'grab', 'hold', 'toss', 'open', 'read', 'store', 'copen', 'letgo', 'charge', 'swarm', 'burst', 'pest', 'release'],
     // whose move Hivemind copies: the slot of the move in STEALS, never an ultimate
     COPY: { red: 1, billy: 2, jack: 0, bigfoot: 0, wukong: 1, horseman: 0, lep: 1, icarus: 0, sandman: 0, dartagnan: 0, medusa: 2, lady: 1, mouse: 1, lazarus: 2, ripper: 0, hook: 0, rabbit: 2, cluck: 0, cain: 0, stolas: 1 },
@@ -5803,13 +5812,13 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
   }
   function ghostAim(w, o, g) {
     if (o.bot) { const f = w.nearest(g, w.heroes.filter(e => e.team !== o.team && w.targetable(o, e) && U.dist(g, e) < 500)); if (f) { g.cmd.ax = f.x; g.cmd.ay = f.y; } else { g.cmd.ax = g.x + g.face * 90; g.cmd.ay = g.y; } }
-    else { const q = g.gst; g.cmd.ax = q.ax; g.cmd.ay = q.ay; if (g.hero !== 'dartagnan' && Math.hypot(g.x - q.x, g.y - q.y) > 6) { const a = Math.atan2(q.ay - q.y, q.ax - q.x); g.cmd.ax = g.x + Math.cos(a) * 160; g.cmd.ay = g.y + Math.sin(a) * 160; } } // where he aimed when he pressed; a ghost that moves keeps its direction (D'Artagnan's thrusts go back and forth through the spot)
+    else { g.cmd.ax = o.cmd.ax; g.cmd.ay = o.cmd.ay; if (g.hero === 'wukong' && g.dash && g.anim && g.anim.name === 'cloudride') { const a = Math.atan2(o.cmd.ay - g.y, o.cmd.ax - g.x); g.cmd.mx = Math.cos(a); g.cmd.my = Math.sin(a); } } // always his mouse: while it grows, while the move winds up, and to steer the cloud
   }
   const busy = g => g.casting || g.dash || (g.anim && g.anim.name !== 'cast') || g.rbU || g.snow || g.eg || g.big || g.rockHold || (g.jk && g.jk.act) || (g.stl && (g.stl.act || g.stl.wheel)) || (g.cn && (g.cn.bb || g.cn.pk));
   function ghostTick(w, g) {
     const o = g.bzOf, q = g.gst; if (!q || g.bzGone) return; g.hidden = true; g.st.invuln = { t: 1e9 }; g.st.unstop = { t: 1e9 }; g.reload = 0; g.cmd.mx = g.cmd.my = 0; g.cmd.dash = false; g.cmd.cast = null;
     if (q.out >= 0) { g.cmd.attack = false; if (w.time - q.out >= BZ.HIVE.GONE) { FB.letGo(w, g); g.bzGone = true; } return; }
-    ghostAim(w, o, g); const cast = () => FB.cast(w, g, q.sl, g.cmd.ax, g.cmd.ay);
+    ghostAim(w, o, g); if (q.cast < 0 && Math.abs(g.cmd.ax - g.x) > 4) g.face = g.cmd.ax > g.x ? 1 : -1; const cast = () => FB.cast(w, g, q.sl, g.cmd.ax, g.cmd.ay);
     if (q.cast < 0) { if (o.dead) { q.out = w.time; return; } if (w.time - q.t0 >= BZ.HIVE.BORN) { q.cast = w.time; if (Math.abs(g.cmd.ax - g.x) > 4) g.face = g.cmd.ax > g.x ? 1 : -1; cast(); } return; }
     const el = w.time - q.cast;
     if (g.hero === 'jack') g.cmd.attack = !!g.snow && el > 0.4; // the three snowballs, one after the other
@@ -5875,7 +5884,9 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
     if (h.casting !== a.c) { // stunned out of it
       if (s.jar || a.name === 'grab') h.cds[0] = FB.cdOf(h, 0); if (a.name === 'copen') h.cds[1] = Math.min(h.cds[1], 3); s.jar = null; s.act = null; return;
     }
-    const el = w.time - a.t0; a.c.t = Math.max(0.2, a.dur - el + 0.2); const over = el >= a.dur - 1e-6, dash = c.dash, fire = c.attack && !s.prev; c.dash = false; s.prev = c.attack;
+    const el = w.time - a.t0; a.c.t = Math.max(0.2, a.dur - el + 0.2); const over = el >= a.dur - 1e-6, dash = c.dash, fire = c.attack && !s.prev; c.dash = false;
+    if (dash && (a.name === 'hold' || a.name === 'pest' || a.name === 'release') && h.stam >= 1 && !h.dash && w.time - s.dashT > 0.235 && !stuck(h) && !h.st.root && !h.st.hzhold && !h.st.nodash) { h.stam -= 1; h.recall = 0; FB.dash(w, h, Math.hypot(c.mx, c.my) > 0.05 ? Math.atan2(c.my, c.mx) : Math.atan2(c.ay - h.y, c.ax - h.x)); } // with the jar and with the open cloud he dashes like always
+    s.prev = c.attack;
     if (a.name === 'charge' || a.name === 'swarm') { for (const k of ['invuln', 'ccimmune', 'unstop']) h.st[k] = { t: 0.1 }; }
     if ((a.name === 'swarm' && el >= P.STACK0 - 1e-6) || a.name === 'burst' || a.name === 'pest') stack(w, h); // from the moment he rips off the blindfold
     switch (a.name) {
@@ -5999,19 +6010,21 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
     w.proj(h, { x: sx, y: sy, dir, kind: 'hkball', speed: 430, range: 450, r: 8, onHit: (e, q) => { if (done) return; done = true; boom(q.x, q.y); }, onEnd: q => { if (done) return; done = true; boom(q.x, q.y); } });
   }
   function orders(w, h, ax, ay, dir) {
-    const cs = Math.cos(dir), sn = Math.sin(dir), face = cs >= 0 ? 1 : -1, r = row(dir);
+    let cs = Math.cos(dir), sn = Math.sin(dir), face = cs >= 0 ? 1 : -1, r = row(dir);
     h.face = face; h.lastMove = 0;
     h.anim = { name: 'hkorders', t: 0.64, keep: true, row: r };
     h.casting = { t: 0.63, slow: 0.3, noint: false, fn: () => {} };
     let cx = h.x + cs * 60, cy = h.y + sn * 60;
     w.after(0.205, () => { // the claw swipes and the ghost rises 60 units in front of him
       if (!w.alive(h) || h.st.stun) return;
+      const turn = () => { dir = FB.reaim(h, ax, ay).dir; cs = Math.cos(dir); sn = Math.sin(dir); r = row(dir); if (h.anim && h.anim.name === 'hkorders') h.anim.row = r; }; turn(); cx = h.x + cs * 60; cy = h.y + sn * 60;
+      const last = () => { const q = FB.reaim(h, ax, ay), d = Math.hypot(q.x - cx, q.y - cy); if (!h.bot && w.alive(h) && d > 24) dir = Math.atan2(q.y - cy, q.x - cx); cs = Math.cos(dir); sn = Math.sin(dir); }; // the ghost aims the cannon until it fires
       w.emit('fx', { fx: 'hkcrew', x: cx, y: cy, a: dir, row: r, hid: h.id });
       w.after(0.38, () => { // the cannon fires on frame 7 of the crew's picture
-        const sx = cx + cs * 10, sy = cy + sn * 10;
+        last(); const sx = cx + cs * 10, sy = cy + sn * 10;
         w.emit('fx', { fx: 'shake', x: cx, y: cy, v: 4 });
         ball(w, h, sx, sy, dir, 1);
-        if (FB.boon(h, 0, 'second') && h.st.dread) w.after(0.28, () => ball(w, h, sx, sy, dir, FB.boon(h, 0, 'second')));
+        if (FB.boon(h, 0, 'second') && h.st.dread) w.after(0.28, () => { last(); ball(w, h, cx + cs * 10, cy + sn * 10, dir, FB.boon(h, 0, 'second')); });
       });
     });
     return true;
@@ -6116,13 +6129,13 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
     if (w.alive(h)) { h.anim = { name: 'hkletgo', t: AN.LET + 0.02, keep: true }; h.casting = { t: AN.LET, slow: 0.2, noint: false, fn: () => {} }; }
   }
   function anchor(w, h, ax, ay, dir) {
-    const cs = Math.cos(dir), sn = Math.sin(dir);
+    let cs = Math.cos(dir), sn = Math.sin(dir);
     h.face = cs >= 0 ? 1 : -1; h.lastMove = 0;
     h.anim = { name: 'hkcall', t: AN.CALL + 0.2, keep: true };
     h.hka = { phase: 'call', x: h.x, y: h.y, e: null };
     w.emit('fx', { fx: 'hkcrewanchor', x: h.x, y: h.y, hid: h.id, face: h.face });
     h.casting = { t: AN.CALL, slow: 0, noint: false, hka: 1, fn: () => { // the crew member throws on frame 16 of his picture
-      if (!w.alive(h) || !h.hka) return;
+      if (!w.alive(h) || !h.hka) return; dir = FB.reaim(h, ax, ay).dir; cs = Math.cos(dir); sn = Math.sin(dir);
       const s = h.hka; s.phase = 'fly'; let hit = false;
       h.casting = { t: 99, slow: 0, noint: false, hka: 1, fn: () => {} }; // he holds the throw pose until the anchor lands
       s.p = w.proj(h, { x: h.x + cs * 14, y: h.y + sn * 14, dir, kind: 'hkanchor', speed: AN.SPEED, range: AN.RANGE, r: 16, heroesOnly: true,
@@ -6323,11 +6336,11 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
   /* ---------- Rewind ---------- */
   function rewindCast(w, h, ax, ay, dir) {
     if (h.rbU) return false;
-    const cs = Math.cos(dir), sn = Math.sin(dir), r = row(dir);
+    let cs = Math.cos(dir), sn = Math.sin(dir), r = row(dir);
     h.face = cs >= 0 ? 1 : -1; h.lastMove = 0;
     h.anim = { name: 'rbthrow', t: 0.41, keep: true, row: r };
     h.casting = { t: 0.19, slow: 0.3, noint: false, fn: () => {
-      if (!w.alive(h) || h.st.stun) return;
+      if (!w.alive(h) || h.st.stun) return; dir = FB.reaim(h, ax, ay).dir; cs = Math.cos(dir); sn = Math.sin(dir); r = row(dir); if (h.anim) h.anim.row = r;
       const p = w.proj(h, { x: h.x + cs * 26, y: h.y + sn * 20 - 6, dir, kind: 'rbumb', speed: RB.V_OUT, range: 1e9, r: -200, pierce: true, onHit: () => {} });
       const u = { h, p, ph: 0, d: 0, t: 0, age: 0, outSet: new Set(), backSet: new Set(), shSet: new Set(), n: 0 };
       h.rbU = u; h.rbNoAtk = true; st(w).umbs.push(u);
@@ -6674,11 +6687,11 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
   };
   function redLight(w, h, ax, ay, dir) {
     const c = ck(h); if (c.act || c.bail) return false;
-    const p = X.aimPoint(h, ax, ay, CK.SIGN.RNG), board = c.board;
-    h.face = Math.cos(dir) >= 0 ? 1 : -1; h.lastMove = 0; h.faceHold = w.time + CK.SIGN.THROW + 0.15;
+    const board = c.board, go = () => { const q = FB.reaim(h, ax, ay), p = X.aimPoint(h, q.x, q.y, CK.SIGN.RNG); release(w, h, p.x, p.y); };
+    h.face = Math.cos(dir) >= 0 ? 1 : -1; h.lastMove = 0; if (h.bot) h.faceHold = w.time + CK.SIGN.THROW + 0.15;
     c.sgT = w.time; c.sgB = board;
-    if (board) w.after(CK.SIGN.THROW, () => release(w, h, p.x, p.y));
-    else h.casting = { t: CK.SIGN.THROW, slow: 0.3, noint: false, fn: () => release(w, h, p.x, p.y) };
+    if (board) w.after(CK.SIGN.THROW, go);
+    else h.casting = { t: CK.SIGN.THROW, slow: 0.3, noint: false, fn: go };
     return true;
   }
 
@@ -6951,7 +6964,7 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
     return true;
   }
   function bbRelease(w, h) {
-    const c = cn(h), o = spawn(h, 'bb_hold', c.pr);
+    const c = cn(h); if (!h.bot) { c.a0 = FB.reaim(h, h.x + Math.cos(c.a0) * 100, h.y + Math.sin(c.a0) * 100).dir; c.pr = row3(c.a0); } const o = spawn(h, 'bb_hold', c.pr);
     c.bb = { st: 'out', a: c.a0, t0: w.time, L: 0, ox: o.x, oy: o.y, gy: h.y, tg: null };
     w.emit('fx', { fx: 'cnthrow', hid: h.id });
   }
@@ -7033,6 +7046,7 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
     if ((h.st.stun || h.st.kb) && !b.solo) { c.bar = null; idle(w, h); c.ak = ''; return; }
     const e = t - b.t0;
     if (!b.solo) {
+      if (e < 0 && !h.bot) { b.da = FB.reaim(h, h.x + Math.cos(b.da) * 100, h.y + Math.sin(b.da) * 100).dir; b.f = h.face; c.pa = b.da; } // until Abel strikes
       const sinceBtn = t - (b.t0 - CN.SP.LEAD);
       if (c.pk === 'bst' && sinceBtn >= CN.SP.START) { c.pk = 'bar'; c.pt = t; }
       if (!b.bendOn && e >= CN.SP.END_AT) { b.bendOn = true; c.pk = 'bend'; c.pt = t; }
