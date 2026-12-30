@@ -87,6 +87,24 @@ canvas{image-rendering:pixelated}
 .row input[type=checkbox]{width:26px;height:26px;accent-color:#a8405a;flex:none}
 .row input[type=range]{width:150px;accent-color:var(--gilt)}
 #btn-reset{margin:18px 0}
+/* Build Browser: notes on categories and items, and the move an imbue item goes on */
+#s-builds .bd-cn,#s-builds .bd-in{display:block;min-height:40px;padding:8px 10px;font-size:15px;line-height:1.35;resize:none;overflow:hidden;background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 2px transparent;color:#e2d6f4}#s-builds .bd-cn{margin:0 0 8px;border-left:4px solid var(--ln)}#s-builds .bd-cn:hover,#s-builds .bd-in{box-shadow:inset 0 0 0 2px var(--ln)}#s-builds .bd-cn:focus,#s-builds .bd-in:focus{box-shadow:inset 0 0 0 3px var(--gold);background:rgba(0,0,0,.35)}
+#s-builds .bd-in{margin-top:8px}#s-builds #bd-act{max-height:62%;overflow:auto}
+#s-builds .bd-tn{quotes:none;font-size:13.5px;line-height:1.2;color:#d9cdec;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}#s-builds .bd-tn[hidden]{display:none}#s-builds .bd-tile small u{color:var(--c)}#s-builds .bd-tile small u.ask{color:var(--gold2)}
+#s-builds .bd-im{margin-top:8px}#s-builds .bd-im>small{display:block;margin-bottom:6px;color:var(--tx)}#s-builds .bd-im>div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 2px}#s-builds .bd-im button{min-height:46px;padding:5px 8px;display:flex;align-items:center;gap:8px;background:var(--p1);box-shadow:0 0 0 2px var(--ln);color:var(--tx)}#s-builds .bd-im b{color:var(--c);font-size:20px}#s-builds .bd-im span{font-size:14px;line-height:1.05;min-width:0;overflow:hidden;text-overflow:ellipsis}#s-builds .bd-im [aria-pressed=true]{background:var(--c);box-shadow:0 0 0 3px #fff;color:#170c22}#s-builds .bd-im [aria-pressed=true] b{color:#170c22}#s-builds .bd-im button:disabled{opacity:.35}#s-builds .bd-ad+.bd-im0,#s-builds .bd-im0{color:var(--mu);margin-top:6px}
+@media(max-width:560px){#s-builds .bd-im>div{grid-template-columns:repeat(2,1fr)}}
+.fbm .sh-tn{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal!important;color:#e9dff4!important;margin-top:3px}.fbm u.sh-on{background:var(--k);color:#170d24;padding:0 6px 1px;margin-right:6px;white-space:nowrap}.sh-im button small{margin-left:auto;color:var(--gold2)}
+/* Settings: mouse and controls (keys.js, cursor.js) */
+.mkb{margin-top:26px}.mkb h3{font-size:26px}.mkb h4{margin:18px 0 2px;font-weight:400;font-size:17px;color:var(--parch)}.mkb-h{margin:4px 0 10px;color:var(--muted);font-size:14px}.touch .mkb{display:none}
+.cu-s{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:6px}
+.cu-s button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;font-size:14px;background:var(--plum);border:2px solid #47375f}.cu-s i{height:34px}.cu-s canvas{display:block;image-rendering:pixelated}
+.cu-s [aria-pressed=true]{border-color:var(--gilt);background:var(--plum2);color:var(--gilt)}
+.cu-c{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.cu-c button,.cu-any{width:36px;height:36px;border:3px solid var(--ink);padding:0;flex:none}.cu-c [aria-pressed=true],.cu-any.sel{outline:3px solid var(--gilt)}
+.cu-any{position:relative;overflow:hidden;background:conic-gradient(#ff3b3b,#ffe23d,#5dff4f,#2ef0ff,#a86bff,#ff4fd8,#ff3b3b)}.cu-any input{position:absolute;inset:-6px;width:60px;height:60px;opacity:0}
+.kb-msg{position:sticky;top:0;z-index:2;margin:0 0 4px;padding:8px 10px;min-height:38px;background:var(--plum2);font-size:15px;line-height:1.4}.cu-s i{display:flex;align-items:center}.fbm kbd.w{font-size:15px!important}#s-builds b.w{font-size:13px!important}
+.kb-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,130px) minmax(84px,130px);gap:8px;align-items:center;padding:5px 0;border-bottom:2px dotted #47375f}
+.kb-b{min-height:40px;padding:4px 6px;font-size:15px;background:var(--plum2);border:2px solid #5b4778;border-bottom-width:4px}.kb-b.add{background:transparent;border-style:dashed;border-bottom-width:2px;color:var(--muted)}.kb-b.none{border-color:var(--bad);color:var(--bad)}.kb-b.on{border-color:var(--gilt);background:#5a3a18;color:var(--gilt)}.kb-b:disabled{opacity:.6}
+#kb-reset{margin-top:16px}
 
 .post{text-align:center}.post h2{font-size:clamp(48px,12vmin,88px)}
 .post h2.good{color:var(--gilt)}.post h2.bad{color:var(--bad)}
@@ -875,7 +893,7 @@ input:focus{border-color:#f0bc50;outline:none}
     <aside id="bd-side" aria-label="Your builds">
       <div id="bd-filter"></div>
       <div id="bd-list"></div>
-      <div id="bd-empty"><h3>No builds yet</h3><p>A build is your shopping list for Baliber. Make one, then press G in a match to buy the next item.</p><button type="button" class="bd-b gold" data-new>Make your first build</button><small>Builds are saved in this browser.</small></div>
+      <div id="bd-empty"><h3>No builds yet</h3><p>A build is your shopping list for Baliber. Make one, then press <span data-key="quickbuy">G</span> in a match to buy the next item.</p><button type="button" class="bd-b gold" data-new>Make your first build</button><small>Builds are saved in this browser.</small></div>
     </aside>
     <div id="bd-edit">
       <div id="bd-top"><button type="button" id="bd-lib" class="bd-b">All builds</button><button type="button" id="bd-hero" aria-label="Change hero"></button><input id="bd-name" maxlength="40" aria-label="Build name" autocomplete="off" spellcheck="false"><button type="button" id="bd-more" class="bd-b">More</button></div>
@@ -899,10 +917,50 @@ input:focus{border-color:#f0bc50;outline:none}
   <div class="scroll prose" id="changes-body">
     <p>Balance updates only, newest first.</p>
     <h3>Latest</h3>
+    <h4>D'Artagnan</h4>
+    <ul><li>En Garde has a timing now. Press once and he draws back, press again when the white ring is inside the gold band: a perfect thrust, with the extra damage the tip of the blade used to give. Three thrusts, a new timing for each, and he is free to move in between.</li></ul>
+    <h4>New hero: Beelzebub</h4>
+    <ul>
+      <li>Stolas's brother. His lantern beam finds its own target, and every kill or assist becomes a fly that makes him stronger for the rest of the match. He loses one when he dies.</li>
+      <li>Hivemind: he stores a move of somebody he has eaten, and a ghost of that hero does it for him. Selective Swarm: a jar of bees, flies or a centipede. Pestilence: up to 8 stacks on everybody around him, then one hit for each.</li>
+      <li>New key in Settings, Controls: Alt fire (right click), which stops the bug in his jar.</li>
+    </ul>
+    <h4>New hero: Stolas</h4>
+    <ul>
+      <li>A scythe up close, or feathers from afar with her owl mask on. Behind the Mask swaps between them, and Grand Pas and Wingbeat change with it.</li>
+      <li>The Final Invitation: steer a feather through the enemy team. Everyone it touches is frozen and cannot be hurt, until she cuts them all at once.</li>
+    </ul>
+    <h4>Jack the Ripper</h4>
+    <ul>
+      <li>Butcher's Fang, Curtain Call and Bloodlust now do weapon damage and scale with weapon damage (same numbers as before). Wound stays true damage with spirit scaling.</li>
+      <li>His swings play all the way to the end, and the damage lands when the blade does.</li>
+    </ul>
+    <h4>Rift Troopers</h4>
+    <ul>
+      <li>Far less health and damage. They now grow as slowly as normal troopers (they used to grow about 3.5 times faster), and later Rifts no longer make them stronger.</li>
+      <li>Brutes: 640 to 320 base health, 38 to 9 base damage. Casters: 420 to 220 base health, 30 to 8 base damage.</li>
+    </ul>
+    <h4>Jack the Ripper: rework</h4>
+    <ul>
+      <li>Butcher's Fang (new, replaces Butcher's Hook): a dash through everyone in the way. 75 weapon damage and 1 Wound, 2 in Bloodlust.</li>
+      <li>Curtain Call: six slashes on the spot, 70 weapon damage in total and 1 Wound. In Bloodlust it cuts enemy projectiles.</li>
+      <li>Silent Killer (replaces Into the Fog): hidden for 5s, from your own team too. The circle around him shows how close he can get. In Bloodlust the fog executes heroes below 15% health with 5 or more Wound.</li>
+      <li>Bloodlust: 120 weapon damage, executes at 10% health. Executing a hero starts 7s of +10% damage, and every hero kill adds 5s.</li>
+      <li>Wound: true damage every 2.5s for 5s, with no limit on stacks.</li>
+    </ul>
+    <h4>Walkers</h4>
+    <ul>
+      <li>Each enemy Walker your team destroys now opens an item slot for the whole team: 9 slots at the start, 12 with all three down.</li>
+    </ul>
+    <h4>Grabs</h4>
+    <ul>
+      <li>While a hero is held, only the one holding them can hurt or affect them. This covers Bigfoot, Icarus, the Headless Horseman, Captain Hook's Hook Line, Wukong, Cain, Jack the Ripper and Little Red.</li>
+      <li>If either hero dies during a grab, or the grab is interrupted, the held hero is let go at once.</li>
+      <li>Bigfoot's Ravage: the stun from being held ends with the throw. The throw itself still stuns for 0.6s.</li>
+    </ul>
     <h4>Wukong</h4>
     <ul>
-      <li>Staff of the Sun now scales with weapon damage instead of spirit: 55 damage, 1.9 weapon scaling. Its damage type is physical.</li>
-      <li>Somersault Cloud first hit now scales with weapon damage: 45 damage, 1.1 weapon scaling. The pull is unchanged.</li>
+      <li>All of his moves now deal spirit damage and scale with spirit instead of weapon damage. The numbers are the same: Staff of the Sun 55 (1.9), Somersault Cloud 45 (1.1) and its pull 55 (1.0), giant stomp 100 (0.7). His staff swings still deal weapon damage.</li>
       <li>Shadow Clone copies your last move for 50% of its damage (was 10%).</li>
       <li>Shadow Clone boon 3 is now "the second swap also replays your last move" (was a damage increase for the copy).</li>
     </ul>
@@ -939,12 +997,12 @@ input:focus{border-color:#f0bc50;outline:none}
     <h3>The wilds</h3>
     <p>Wolves and trolls pay gold. Wisps also make you faster. About ten to fifteen minutes in, a mid-boss lands at the central crossroads: the Green Knight, Blackbeard or Jormungandr, shown by a ghost on the floor a minute before. The team that slays it gets gold and giant minion waves, and a crystal bursts: the killer takes the big piece and the rest of the team the small ones, each a timed team buff: <b>health</b> (Green Knight), <b>weapon</b> (Blackbeard) or <b>spirit</b> (Jormungandr). Tall grass hides you.</p>
     <h3>Upgrades and ultimates</h3>
-    <p>Moves unlock for free as you level: pick your first at level 1, a second at 3, a third at 5. Your ultimate arrives at level 8. Boons (32 in all, earned across 35 levels like Deadlock) upgrade each move through 3 tiers, costing 1, 2 then 5. Open Boons (K) to choose.</p>
+    <p>Moves unlock for free as you level: pick your first at level 1, a second at 3, a third at 5. Your ultimate arrives at level 8. Boons (32 in all, earned across 35 levels like Deadlock) upgrade each move through 3 tiers, costing 1, 2 then 5. Open Boons (<span data-key="boons">K</span>) to choose.</p>
     <p>Ultimates are All-Out Attacks: a cut-in pops up in the corner while the game keeps running, and the ultimate does only what its own text says.</p>
     <h3>Touch controls</h3>
     <ul><li>Drag anywhere on the movement side to steer.</li><li>Hold Attack to hit the best target in range. Drag from it to aim by hand.</li><li>Tap an ability to cast it with aim assist. Drag to aim, and drag back onto the button to cancel.</li><li>Dash spends one of your stamina charges.</li></ul>
     <h3>Keyboard and mouse</h3>
-    <ul><li>WASD to move, mouse to aim, hold left click to attack.</li><li>Q, E, R abilities. F ultimate. Space dash.</li><li>B shop, T recall, X reload (Little Red), Esc pause, 1 to 4 upgrade abilities.</li></ul>
+    <ul><li>Move: <b data-key="up">W</b> <b data-key="left">A</b> <b data-key="down">S</b> <b data-key="right">D</b>. Aim with the mouse. Attack: hold <b data-key="attack">Left click</b>.</li><li>Moves: <b data-key="ab0">Q</b>, <b data-key="ab1">E</b>, <b data-key="ab2">R</b>. Ultimate: <b data-key="ab3">F</b>. Dash: <b data-key="dash">Space</b>. Reload: <b data-key="reload">X</b>.</li><li>Shop: <b data-key="shop">B</b>. Buy next item: <b data-key="quickbuy">G</b>. Boons: <b data-key="boons">K</b>. Recall: <b data-key="recall">T</b>. Pause: <b data-key="pause">Esc</b>.</li><li>Upgrade moves: <b data-key="learn0">1</b> <b data-key="learn1">2</b> <b data-key="learn2">3</b> <b data-key="learn3">4</b>. Active items: <b data-key="item0">Z</b> <b data-key="item1">C</b> <b data-key="item2">V</b> <b data-key="item3">N</b>.</li><li>Change any of these, and how your mouse looks, in Settings.</li></ul>
   </div>
 </section>
 

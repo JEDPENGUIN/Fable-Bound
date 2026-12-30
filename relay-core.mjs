@@ -42,7 +42,7 @@ export class Relay {
       c.presence = next; this.touch(room);
     } else if (m.t === 'emit' && TOPIC_RE.test(String(m.topic))) {
       const out = JSON.stringify({ t: 'msg', topic: m.topic, data: m.data === undefined ? null : m.data, peer: c.id });
-      for (const o of room.clients.values()) if (o !== c) this.send(o, out);
+      for (const o of room.clients.values()) if (o !== c && (m.to === undefined || o.id === m.to)) this.send(o, out);
     }
   }
 
