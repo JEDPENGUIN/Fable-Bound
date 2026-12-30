@@ -5684,6 +5684,11 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
   T.STEALS.medusa = 'Binding Snake'; // the name it has in this game. It is her third move, not her ultimate
   const ART = { ripper: 'jack', jack: 'jackfrost', lep: 'leprechaun' }, GAME = { jack: 'ripper', jackfrost: 'jack', leprechaun: 'lep' };
   const ak = FB.bzbArt = id => ART[id] || id, gk = FB.bzbGame = k => GAME[k] || k, KEYS = FB.bzbKeys = Object.keys(T.GIVE);
+  /* EVERY NEW HERO NEEDS, for Beelzebub: a row in the sheets fly and fly_small (row_order), a move in STEALS + its slot in COPY (never the ultimate) and a name in NAMES,
+     and a buff in GIVE. The designer chooses the move and the buff: ask him. Until all of it is there that hero gives no fly. FB.bzbMissing() in the console lists who lacks what. */
+  const lacks = k => { const id = gk(k), a = BZ.COPY[id], h = FB.HEROES[id], ab = h && h.ab[a], D = FB.bzbD, L = []; if (!D || !['fly', 'fly_small'].every(n => D[n] && D[n].row_order.includes(k))) L.push('fly'); if (!T.STEALS[k] || !T.NAMES[k] || a === 3 || !ab || ab.passive) L.push('move'); if (!T.BUFFS[T.GIVE[k]]) L.push('buff'); return L; };
+  const ready = FB.bzbReady = k => !!k && !lacks(k).length;
+  FB.bzbMissing = () => Object.fromEntries(FB.HERO_IDS.filter(id => id !== 'beelzebub').map(id => [id, lacks(ak(id))]).filter(q => q[1].length));
   const bz = FB.bzbOf = h => h.bzb || (h.bzb = { act: null, beam: -1, acc: 0, n: 0, tg: null, sum: 0, sumT: -9, sumId: 0, jar: null, flies: {}, order: [], stored: null, last: null, pow: [], heal: 0, cloud: -1, hv: null, letT: -9, relT: -9, dashT: -9, again: false });
   const live = e => e.kind !== 'tower' && e.kind !== 'core';
   const fx = (w, n, o) => w.emit('fx', Object.assign({ fx: 'bzb', n }, o));
@@ -5767,7 +5772,7 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
   /* ---------- Hivemind ---------- */
   const count = (s, k) => s.flies[k] || 0;
   FB.bzbList = (w, h) => { // the six pages of the book: whoever he can eat, the ones he has first
-    const s = bz(h), L = w.heroes.filter(e => e.team !== h.team && !e.dm && e.hero !== 'beelzebub').map(e => ak(e.hero)), A = [...new Set([...s.order, ...L])].filter(k => T.STEALS[k]);
+    const s = bz(h), L = w.heroes.filter(e => e.team !== h.team && !e.dm && e.hero !== 'beelzebub').map(e => ak(e.hero)), A = [...new Set([...s.order, ...L])].filter(ready);
     return A.sort((a, b) => (count(s, b) > 0) - (count(s, a) > 0)).slice(0, 6);
   };
   function hive(w, h) {
@@ -5814,10 +5819,11 @@ window.BeelzebubFX={load,make,SAY,BUFFS,GIVE,STEALS,NAMES,PEST};
 
   /* ---------- Eternal Consumption ---------- */
   FB.bzbEat = (w, h, t) => { // a kill or an assist
-    if (h.hero !== 'beelzebub' || !(h.ranks[2] > 0)) return; const k = t.dm ? KEYS[Math.floor(w.rnd() * KEYS.length)] : ak(t.hero); if (!T.GIVE[k]) return; // training dummies become a random fly
+    if (h.hero !== 'beelzebub' || !(h.ranks[2] > 0)) return; const R = t.dm ? KEYS.filter(ready) : null, k = R ? R[Math.floor(w.rnd() * R.length)] : ak(t.hero); if (!ready(k)) return; // training dummies become a random fly
     fx(w, 'gather', { hid: h.id, x: t.x, y: t.y, k: KEYS.indexOf(k) }); w.after(BZ.FLY.ARRIVE, () => FB.bzbFly(w, h, k));
   };
   FB.bzbFly = (w, h, k) => {
+    if (!ready(k)) return;
     const s = bz(h); s.flies[k] = count(s, k) + 1; s.order.push(k);
     if (FB.boon(h, 2, 'fpow')) s.pow.push(w.time + BZ.FLY.POWER_T); w.stats(h);
     if (FB.boon(h, 2, 'fheal') && w.alive(h)) { w.heal(h, h.maxhp * BZ.FLY.HEAL); fx(w, 'heal', { hid: h.id, x: h.x, y: h.y }); }

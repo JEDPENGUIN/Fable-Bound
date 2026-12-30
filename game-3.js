@@ -7556,7 +7556,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     lazarus: { open: "Mind the dirt. Death and I are still settling up.", wish: "For someone to finish the prayer, all the way to the end. Just once." },
     wukong: { open: "Heaven couldn't hold me. What makes you think you can?", wish: "A worthy fight, a full cup, and nobody left above me." },
     ripper: { open: "Mind the fog, friend. It hides more than me.", wish: "For one clean cut that finally makes the city stop whispering." },
-    beelzebub: { open: "I hear wings. Yours, soon.", wish: "My sister's hand for one more dance. And the rest of you, in a jar." },
+    beelzebub: { open: "I hear wings. Yours, soon.", wish: "To become the one true ruler of Hell." },
     stolas: { open: "I do hope I'm not late. I was never invited.", wish: "One evening that does not have to end." },
     cain: { open: "Brother, stay close.", wish: "To carry one thing, just once, without it being a sin." },
     cluck: { open: "Do you know how long this road is? Me neither.", wish: "To see the other side, just once. Even if it is only a bit of grass." },
