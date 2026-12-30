@@ -412,6 +412,7 @@
     for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) g.drawImage(c, 0, 0, q.fw, q.fh, -q.cx * sc + i, -q.fy * sc + j, q.fw * sc, q.fh * sc);
     if (body) g.drawImage(q.im, a, b, q.fw, q.fh, -q.cx * sc, -q.fy * sc, q.fw * sc, q.fh * sc); g.restore();
   }
+  FB.stlDragged = e => !!on('drag', e, now()); // the scythe has them: no roots on their feet, and the tag says so
   const guest = e => _w && FB.stlMarked(_w, e);
   FB.stlFreeze = function (e, rsf, X, Y) { // her guests keep the picture they had when the feather touched them, with a black line round it
     if (!rsf.fw) return rsf; if (!guest(e)) { LAST.set(e.id, rsf); return rsf; } const q = LAST.get(e.id) || rsf; outline(q, X, Y); return q;
@@ -3327,7 +3328,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     const dm = () => { m.fillStyle = '#1d3a32'; m.fillRect(0, 0, 300, 300); m.drawImage(T.im.mini, 0, 0, 300, 300 * T.size[1] / T.size[0]); };
     dm(); if (!T.im.mini.complete) T.im.mini.addEventListener('load', dm);
   }
-  R.useMap = trn => { if (!groundBig) { groundBig = ground; miniBig = mini; } if (!trn) { ground = groundBig; mini = miniBig; return; } if (!groundTrn) buildTrain(); ground = groundTrn; mini = miniTrn; };
+  R.useMap = (trn, plot) => { if (!groundBig) { groundBig = ground; miniBig = mini; } if (plot) { [ground, mini] = FB.ptGroundIm(); return; } if (!trn) { ground = groundBig; mini = miniBig; return; } if (!groundTrn) buildTrain(); ground = groundTrn; mini = miniTrn; };
 
   /* ---------- effects from sim events ---------- */
   function spark(x, y, col, n, spd, life = 0.5, z = 12) {
@@ -3336,6 +3337,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
   }
   R.headH = id => headH(id);
   R.event = function (ev, w, me) {
+    if (ev.type === 'fx' && ev.fx === 'pt') { FB.ptEvent(ev, w, me); return; }
     if (FB.bossEvent && FB.bossEvent(ev, w, me)) return;
     if (FB.ckEvent && FB.ckEvent(ev, w, me)) return;
     if (FB.cnEvent && FB.cnEvent(ev, w, me)) return;
@@ -3510,6 +3512,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     if (e !== me && e.hero === 'ripper' && e.kind === 'hero' && FB.jkUnseen(e)) return false; // Silent Killer: not even his own team
     if (e.team === team) return true;
     if (e.kind === 'tower' || e.kind === 'core') return true;
+    if (w.pt && !FB.ptSee(w, me, e)) return false; // Dark Forest
     if (e.hidden && e.sub !== 'rocket') return false;
     if (e.st.invis && !(e.reveal[team] > w.time)) return false;
     if (!e.seen[team]) return false;
@@ -3520,7 +3523,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
   R.visible = visible;
 
   const sx = x => Math.round(x - R.left), sy = y => Math.round(y * K - R.top);
-  FB.RC = { get g() { return g; }, sx, sy, R, shake: n => { shake = Math.max(shake, n); } }; // what the boss drawing in bossfx.js needs
+  FB.RC = { get g() { return g; }, sx, sy, bar: (x, y, wd, f, col, h) => bar(Math.round(x), Math.round(y), wd, f, col, 0, h || 3), hbar: (e, X, Y) => { if (window.HeroBar) { if (barQ) barQ.push([e, X, Y]); else drawHeroBar(curMe, e, X, Y); } }, cc: (e, X, top, t, me) => drawCC(e, X, top, t, me), R, shake: n => { shake = Math.max(shake, n); } }; // what the boss drawing in bossfx.js needs
   function pumpkinHead(x, y, s, rot) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.fillStyle = '#140f1c'; g.fillRect(-6, -5, 12, 10); g.fillStyle = '#ff8a1f'; g.fillRect(-5, -4, 10, 8); g.fillStyle = '#ff5a1f'; g.fillRect(-5, 1, 10, 3); g.fillStyle = '#3f7a2a'; g.fillRect(-1, -7, 2, 3); g.fillStyle = '#fff1a8'; g.fillRect(-3, -2, 2, 2); g.fillRect(1, -2, 2, 2); g.fillRect(-2, 2, 4, 1); g.restore(); }
   const oval = (x, y, rx, col, fill, width = 1) => { g.beginPath(); g.ellipse(sx(x), sy(y), rx, rx * K, 0, 0, 6.283); if (fill) { g.fillStyle = col; g.fill(); } else { g.strokeStyle = col; g.lineWidth = width; g.stroke(); } };
   // ---- Icarus's wings: summoned as light, flapped in flight, burnt away from the edge when the wax gives out ----
@@ -4993,6 +4996,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
       g.fillStyle = 'rgba(190,235,255,0.55)'; g.fillRect(x - 5, y - 5, 10, 10); g.fillStyle = '#e8f8ff'; g.fillRect(x - 3, y - 3, 6, 6); g.fillStyle = '#fff'; g.fillRect(x - 3, y - 3, 2, 2);
       g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 1; g.strokeRect(x - 5.5, y - 5.5, 11, 11); return;
     }
+    if (FB.ptProj && p.kind[0] === 'p' && p.kind[1] === 't' && FB.ptProj(p, x, y)) return;
     switch (p.kind) {
       case 'snbolt': case 'snfeather': case 'snbounce': case 'snlance': FB.stlProj(p, x, y); break;
       case 'cksign': case 'ckbolt0': case 'ckbolt1': case 'ckbolt2': if (FB.ckDrawProj && FB.ckDrawProj(g, p, x, y, dx, dy, t)) return; break;
@@ -5111,13 +5115,13 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
   const lerpK = (a, b, t) => a + (b - a) * t;
   const wst = new Map(); // Icarus's wing state per hero: none, form (a light shape), fly, burn
   const lzAim = new Map(), pins = new Map(), phBorn = new Map(), rises = new Map(), launchers = new Map(), fires = new Map(), skl = new Map(), SKD = { unfinished: 1.1, rite: 60, memento: 0.7, revive: 3.2, snowglobe: 0.75, axe: 0.62, slide: 0.4, flare: 0.7, turret: 0.6, radio: 0.95, ravage: 0.5, hold: 0.7, suplex: 0.75, charge: 1.5, scream: 0.95, headtoss: 1.35, rend: 0.7, bolt: 0.5, strike: 0.95, fling: 0.72, coffin: 3.4, lunge: 0.4, reap: 2.6, sand: 0.5, kiss: 0.5, wave: 1.6, snake: 0.85, gazew: 0.95, gaze: 14, gather: 0.6, breaker: 0.9, skate: 0.5, skateend: 1.0, winter: 3.2, coin: 0.7, lmirage: 0.6, pot: 1.0, ripple: 0.8, tide: 1.7, pierce: 0.6, excal: 2.6, ding: 0.85, fork: 0.6, tap: 1.0, snap: 1.1, quiver: 0.85, wings: 0.4, rain: 0.6, slam: 0.6, pin: 3.0, sunstaff: 1.0, cloud: 1.7, cloudride: 1.05, begone: 1.0, pull: 0.4, smoke: 0.5, sage: 1.5, giant: 1.3, hook: 0.5, hookstab: 0.3, curtain: 0.5, fog: 0.75, bloodlust: 0.6, bloodlustb: 0.35, kneel: 2.4 };
-  const ccTrack = new Map(), CCDEF = [['stun', 'STUN', '#ffb870'], ['root', 'ROOT', '#9fdc5a'], ['slow', 'SLOW', '#7fe3ff'], ['fear', 'FEAR', '#c58bff'], ['sleep', 'ASLEEP', '#9ab8ff'], ['pixie', 'PIXIE', '#ff9ae8'], ['silence', 'SILENCE', '#e0b0ff'], ['hex', 'DISARM', '#ff9a5a'], ['relic', 'CURSED', '#b266ff']];
+  const ccTrack = new Map(), CCDEF = [['stun', 'STUN', '#ffb870'], ['root', 'ROOT', '#9fdc5a'], ['slow', 'SLOW', '#7fe3ff'], ['fear', 'FEAR', '#c58bff'], ['sleep', 'ASLEEP', '#9ab8ff'], ['pixie', 'PIXIE', '#ff9ae8'], ['silence', 'SILENCE', '#e0b0ff'], ['hex', 'DISARM', '#ff9a5a'], ['relic', 'CURSED', '#b266ff'], ['ptgold', 'GOLD', '#ffd45c'], ['ptphx', 'EGG', '#ffb347'], ['ptdura', '-10% WEAPON RESIST', '#b9a6ff'], ['pthelm', 'ANTI-HEAL', '#7dff8a'], ['ptfairy', 'FAIRY SHIELD', '#d9c8ff'], ['pteggd', '+15% DAMAGE', '#ffb347'], ['ptlamp', '+25% DAMAGE', '#ff8a5a'], ['ptherm', '+10% DAMAGE', '#ffe08a'], ['ptlotus', 'LOTUS', '#ff9ad0'], ['ptbloom', 'LOTUS', '#ff9ad0']];
   function drawCC(e, X, top, t, me) {
     if (e.dead || e.hidden) return;
     const list = [];
     for (const [k, label, col] of CCDEF) {
-      const s = e.st[k]; if (!s || s.ph || !(s.t > 0) || s.t > 30 || s.rbhop) continue;
-      list.push([k, k === 'stun' && s.stasis ? 'TRAPPED' : k === 'stun' && s.ice ? 'FROZEN' : k === 'stun' && s.up ? 'KNOCKUP' : k === 'stun' && s.chain ? 'CHAINED' : k === 'stun' && s.hooked ? 'HOOKED' : label, k === 'stun' && s.stasis ? '#8fc2ff' : k === 'stun' && s.ice ? '#bdf0ff' : k === 'stun' && s.up ? '#ffe08a' : k === 'stun' && s.chain ? '#7fe3d2' : k === 'stun' && s.hooked ? '#ff6a5a' : col, s.t]);
+      const s = e.st[k]; if (!s || s.ph || !(s.t > 0) || s.t > 30 || s.rbhop || (k === 'stun' && e.st.ptgold)) continue;
+      list.push([k, k === 'stun' && s.stasis ? 'TRAPPED' : k === 'stun' && s.ice ? 'FROZEN' : k === 'stun' && s.up ? 'KNOCKUP' : k === 'stun' && s.chain ? 'CHAINED' : k === 'stun' && s.hooked ? 'HOOKED' : k === 'pthelm' ? '-' + s.n * 10 + '% HEALING' : k === 'root' && FB.stlDragged && FB.stlDragged(e) ? 'DRAGGED' : label, k === 'stun' && s.stasis ? '#8fc2ff' : k === 'stun' && s.ice ? '#bdf0ff' : k === 'stun' && s.up ? '#ffe08a' : k === 'stun' && s.chain ? '#7fe3d2' : k === 'stun' && s.hooked ? '#ff6a5a' : k === 'root' && FB.stlDragged && FB.stlDragged(e) ? '#d9c8ff' : col, s.t]);
     }
     const sr = stoned.get(e.id); if (sr && sr > t) list.push(['stone', 'STONE', '#b8b0a0', sr - t]);
     if (!list.length) return;
@@ -5522,7 +5526,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
       g.restore();
     }
     if (e.st.stun && !(FB.jfSheets && e.st.stun.ice) && !e.st.stun.bf) for (let i = 0; i < 3; i++) { g.fillStyle = e.st.stun.ice ? '#bdf0ff' : '#ffe36a'; g.fillRect(X + Math.cos(t * 6 + i * 2.1) * 9 - 1 | 0, top + Math.sin(t * 6 + i * 2.1) * 3 | 0, 3, 3); }
-    if (e.st.root) { oval(x, y, e.r + 2, '#cfd6e0', false, 2); if (FB.ladySheets) { g.save(); g.imageSmoothingEnabled = false; g.drawImage(FB.ladySheets.root, (Math.floor(performance.now() / 90) % 6) * 48, 0, 48, 42, Math.round(sx(e.x) - 24 * 1.3), Math.round(sy(e.y) + 3 - 32 * 1.3), 48 * 1.3, 42 * 1.3); g.restore(); } }
+    if (e.st.root && !(FB.stlDragged && FB.stlDragged(e))) { oval(x, y, e.r + 2, '#cfd6e0', false, 2); if (FB.ladySheets) { g.save(); g.imageSmoothingEnabled = false; g.drawImage(FB.ladySheets.root, (Math.floor(performance.now() / 90) % 6) * 48, 0, 48, 42, Math.round(sx(e.x) - 24 * 1.3), Math.round(sy(e.y) + 3 - 32 * 1.3), 48 * 1.3, 42 * 1.3); g.restore(); } }
     drawCC(e, X, top, t, me);
     if (e.bz > 0 && e.kind === 'hero' && !e.dead) { g.save(); g.font = 'bold 8px monospace'; g.textAlign = 'center'; g.fillStyle = '#140f1c'; g.fillText('#' + e.bz, X + 1, top - 17); g.fillStyle = '#ff9a2e'; g.fillText('#' + e.bz, X, top - 18); g.restore(); } // Berserker stacks
     if (e.st.coffin) { g.fillStyle = 'rgba(190,230,255,0.4)'; g.fillRect(X - 15, top - 4, 30, Y + 10 - top); g.strokeStyle = '#e8f8ff'; g.lineWidth = 2; g.strokeRect(X - 15, top - 4, 30, Y + 10 - top); } // Glass Coffin
@@ -5827,8 +5831,9 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
       grail(g, X, Y, 1, null); for (let i = 0; i < 4; i++) { const a2 = t * 1.2 + i * 1.57; g.fillStyle = '#fff6c0'; g.globalAlpha = 0.5 + 0.5 * Math.sin(t * 6 + i); g.fillRect(X + Math.cos(a2) * 26, Y - 22 + Math.sin(a2) * 18, 3, 3); g.globalAlpha = 1; }
       if (u.grab > 0) { g.fillStyle = '#000a'; g.fillRect(X - 18, Y + 8, 36, 6); g.fillStyle = '#ffd34d'; g.fillRect(X - 17, Y + 9, 34 * Math.min(1, u.grab / 1.5), 4); } }
   }
+  let curMe = null;
   R.draw = function (w, me, alpha, dt, aim) {
-    curW = w;
+    curW = w; curMe = me;
     const t = performance.now() / 1000;
     if (me) {
       const sp = FB.spec ? FB.spec.frame(w, me, dt) : null; let tx = U.lerp(me.px, me.x, alpha), ty = U.lerp(me.py, me.y, alpha); if (sp) { tx = U.lerp(sp.px, sp.x, alpha); ty = U.lerp(sp.py, sp.y, alpha); } // dead: the camera watches an ally
@@ -5847,6 +5852,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     const camLift = me && !me.dead ? Math.round(pinZ(me.id, performance.now() / 1000) * 0.9) : 0; // Waxen Pinion: the camera rides up with him
     g.fillStyle = '#0d0a16'; g.fillRect(0, 0, R.vw, R.vh);
     if (camLift > 0) { g.save(); g.translate(0, camLift); const sg = g.createLinearGradient(0, -camLift - 60, 0, 60); sg.addColorStop(0, '#8cc4f4'); sg.addColorStop(1, '#d9eefc'); g.fillStyle = sg; g.fillRect(0, -camLift - 60, R.vw, camLift + 120); }
+    if (w.pt) FB.ptOutside();
     g.drawImage(ground, -R.left, -R.top);
     { const fo = FB.spec && FB.spec.who || me; sky = !!(fo && FB.ARENA && U.d2(fo.x, fo.y, FB.ARENA.x, FB.ARENA.y) < 760 * 760); }
     if (sky) { R.left = Math.round(R.cam.x - R.vw / 2 + jx); R.top = Math.round(R.cam.y * K - R.vh / 2 + jy); } // the arena is off the map, so the camera is free
@@ -5858,7 +5864,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     }
 
     for (const c of w.corpses) { const s = FB.art.get('bones'); g.drawImage(s, sx(c.x) - 10, sy(c.y) - 8); }
-    objGround(w, me, sx, sy, t, g);
+    objGround(w, me, sx, sy, t, g); if (w.pt && !sky) FB.ptGround(w, me);
     wrGround(w, me, t);
     for (const e of w.heroes) if (e.encl && FB.bfSheets) bfEncl(e, w);
     for (const z of w.zones) if (z.age >= 0) drawZone(z, w, me);
@@ -5896,11 +5902,12 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     // Everything that stands up, sorted back to front.
     const list = [], L = R.left - 80, Rt = R.left + R.vw + 80, T = R.top - 20 - camLift, B = R.top + R.vh + 140;
     const on = (x, y) => x > L && x < Rt && y * K > T && y * K < B;
-    if (!sky) for (const tm of (w.training ? [0] : [0, 1])) { const b = M.shops.find(q => q.team === tm) || M.bases[tm], bx = b.x, by = b.y; if (on(bx, by)) list.push({ y: by, bal: { x: bx, y: by, team: tm } }); } // Baliber minds the shop beside each fountain
+    if (!sky && w.pt) FB.ptList(w, list, on);
+    if (!sky && !w.pt) for (const tm of (w.training ? [0] : [0, 1])) { const b = M.shops.find(q => q.team === tm) || M.bases[tm], bx = b.x, by = b.y; if (on(bx, by)) list.push({ y: by, bal: { x: bx, y: by, team: tm } }); } // Baliber minds the shop beside each fountain
     if (!sky) for (const p of M.props) if (on(p.x, p.y)) list.push({ y: p.y, p });
     for (const e of w.ents) if (e.bzOf && on(e.x, e.y) && (!me || e.team === me.team || e.seen[me.team])) list.push({ y: e.y, gh: e }); // Hivemind's ghosts
     const gho = w.ents.filter(e => e.bzOf), wg = gho.length ? Object.create(w, { heroes: { value: w.heroes.concat(gho) } }) : w; // the effect layers of the copied heroes see them too
-    for (const e of w.ents) if (!e.bzOf && ((!e.dead && visible(w, me, e) && !FB.jkCut(w, e) && !FB.stlCut(w, e)) || (e.dm && e.dead && dmDying(e))) && on(e.x, e.y) && (!sky || e.kind === 'hero' || U.d2(e.x, e.y, FB.ARENA.x, FB.ARENA.y) < 700 * 700)) list.push({ y: e.y, e });
+    for (const e of w.ents) if (!e.bzOf && ((!e.dead && visible(w, me, e) && !FB.jkCut(w, e) && !FB.stlCut(w, e)) || (e.dm && e.dead && dmDying(e))) && e.sub !== 'ptegg' && on(e.x, e.y) && (!sky || e.kind === 'hero' || U.d2(e.x, e.y, FB.ARENA.x, FB.ARENA.y) < 700 * 700)) list.push({ y: e.y, e });
     if (FB.cnAbelDraw) for (const e of w.heroes) if (e.hero === 'cain' && !e.dead && e.cn && visible(w, me, e) && on(e.x, e.y)) list.push({ y: FB.cnAbelY(e), abel: e }); // Abel is a picture of his own, drawn right before Cain
     if (FB.antDraw && w.posts) for (const p of w.posts) if (on(p.x, p.y)) list.push({ y: p.y, ant: p });
     if (FB.bossGhostOn && FB.bossGhostOn(w) && on(M.boss.x, M.boss.y)) list.push({ y: M.boss.y, bgh: 1 });
@@ -5910,6 +5917,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     if (FB.cnGround) { FB.cnGround(wg, me); FB.cnFxDraw(wg, me, t, 0); }
     FB.stlGround(wg, me); FB.jkGround(wg, me); FB.bzbGround(w, me);
     for (const it of list) {
+      if (it.pt) { it.pt(); continue; }
       if (it.bgh) { FB.bossGhostDraw(w); continue; }
       if (it.gh) { FB.bzbGhost(w, me, it.gh, alpha, t, drawUnit, c => { g = c; }); continue; }
       if (it.abel) { FB.cnAbelDraw(w, me, it.abel, t); continue; }
@@ -5942,8 +5950,10 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
         g.font = '10px monospace'; g.textAlign = 'center'; g.fillStyle = '#ffd9a0'; g.fillText('Baliber', X, Y - s.height); g.textAlign = 'left'; }
       }
       else if (it.e.dm && it.e.dead) dmBreak(it.e, alpha);
+      else if (w.pt) FB.ptUnit(w, me, it.e, alpha, t, drawUnit, c => { g = c; });
       else { if (it.e.dm) dmPad(it.e, alpha); drawUnit(w, me, it.e, alpha, t); }
     }
+    if (w.pt && !sky) FB.ptTop(w, me);
     flushHeroBars(me);
     if (FB.antFx) FB.antFx(w, me, t, on);
     if (FB.bossFxDraw) FB.bossFxDraw(w, me, t, 1);
@@ -6484,7 +6494,8 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
   R.minimap = function (ctx, w, me) {
     const k = ctx.canvas.width / M.S;
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(mini, 0, 0, ctx.canvas.width, ctx.canvas.height);
+    if (w.pt) ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.drawImage(mini, 0, 0, ctx.canvas.width, ctx.canvas.width);
     const team = me ? me.team : 0;
     const dot = (e, s, c) => { ctx.fillStyle = c; ctx.fillRect(e.x * k - s / 2, e.y * k - s / 2, s, s); };
     // Jungle camps: one triangle for tier 1, two for tier 2, two plus a bar for tier 3.
@@ -6501,7 +6512,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     for (const e of w.ents) {
       if (e.dead) continue;
       // Troopers are always on the map; everything else needs vision.
-      if (e.kind !== 'minion' && !visible(w, me, e)) continue;
+      if ((e.kind !== 'minion' || w.pt) && !visible(w, me, e)) continue;
       const c = e.team === team ? '#5ab0ff' : e.team === 2 ? '#ffb347' : '#ff4d5a';
       if (e.kind === 'tower') dot(e, e.sub === 'walker' ? 8 : e.sub === 'shrine' ? 4 : 6, c);
       else if (e.kind === 'core') dot(e, 11, c);
@@ -6644,12 +6655,12 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
 (function () {
   const U = FB.U, M = FB.MAP;
   const N = FB.net = { active: false, role: null, code: '', room: null, peer: null, hostPeer: null, lastMatch: null, remote: new Map(), pending: [] };
-  const SUBS = ['melee', 'ranged', 'siege', 'wolf', 'troll', 'wisp', 'jabberwock', 'skeleton', 'golem', 'phantom', 'decoy', 'turret', 'jackbox', 'fork', 'horse', 'snake', 'bubble', 'soldier', 'rocket', 'mirage', 'clone', 'knight', 'blackbeard', 'jormungandr', 'knighthead', 'cksign'];
-  const SUBR = { melee: 8, ranged: 7, siege: 11, wolf: 9, troll: 16, wisp: 8, jabberwock: 30, skeleton: 8, golem: 16, phantom: 8, decoy: 10, turret: 11, jackbox: 9, fork: 7, mirage: 10, knight: 18, blackbeard: 15, jormungandr: 22, knighthead: 12, cksign: 12 };
+  const SUBS = ['melee', 'ranged', 'siege', 'wolf', 'troll', 'wisp', 'jabberwock', 'skeleton', 'golem', 'phantom', 'decoy', 'turret', 'jackbox', 'fork', 'horse', 'snake', 'bubble', 'soldier', 'rocket', 'mirage', 'clone', 'knight', 'blackbeard', 'jormungandr', 'knighthead', 'cksign', 'ptegg'];
+  const SUBR = { melee: 8, ranged: 7, siege: 11, wolf: 9, troll: 16, wisp: 8, jabberwock: 30, skeleton: 8, golem: 16, phantom: 8, decoy: 10, turret: 11, jackbox: 9, fork: 7, mirage: 10, knight: 18, blackbeard: 15, jormungandr: 22, knighthead: 12, cksign: 12, ptegg: 13 };
   const KIND = [null, 'minion', 'neutral', 'boss', 'summon', 'deploy'], KC = { minion: 1, neutral: 2, boss: 3, summon: 4, deploy: 5 };
-  const PK = ['pellet', 'bolt', 'bigbolt', 'silver', 'moonbolt', 'bauble', 'icicle', 'lance', 'coin', 'bigcoin', 'soul', 'wave', 'boulder', 'pumpkin', 'starball', 'thornball', 'wisp', 'bullet', 'silverbullet', 'deadeye', 'wolf', 'inkbolt', 'gift', 'jackbox', 'mirror', 'coffin', 'sand', 'cozy', 'serpkiss', 'snakeproj', 'bubble', 'tidewave', 'tidebolt', 'forkproj', 'sonic', 'note', 'snowball', 'snowflake', 'rb0', 'rb1', 'rb2', 'rb3', 'rb4', 'rb5', 'rb6', 'garrow', 'garrowbig', 'silwave', 'voidbolt', 'rbullet', 'hkpellet', 'hkdpellet', 'hkball', 'hkanchor', 'rbstar', 'rbumb', 'rbumbt', 'rbumbb', 'rendwave', 'dmbolt', 'bbbullet', 'cksign', 'ckbolt0', 'ckbolt1', 'ckbolt2', 'snbolt', 'snfeather', 'snbounce', 'snlance'];
+  const PK = ['pellet', 'bolt', 'bigbolt', 'silver', 'moonbolt', 'bauble', 'icicle', 'lance', 'coin', 'bigcoin', 'soul', 'wave', 'boulder', 'pumpkin', 'starball', 'thornball', 'wisp', 'bullet', 'silverbullet', 'deadeye', 'wolf', 'inkbolt', 'gift', 'jackbox', 'mirror', 'coffin', 'sand', 'cozy', 'serpkiss', 'snakeproj', 'bubble', 'tidewave', 'tidebolt', 'forkproj', 'sonic', 'note', 'snowball', 'snowflake', 'rb0', 'rb1', 'rb2', 'rb3', 'rb4', 'rb5', 'rb6', 'garrow', 'garrowbig', 'silwave', 'voidbolt', 'rbullet', 'hkpellet', 'hkdpellet', 'hkball', 'hkanchor', 'rbstar', 'rbumb', 'rbumbt', 'rbumbb', 'rendwave', 'dmbolt', 'bbbullet', 'cksign', 'ckbolt0', 'ckbolt1', 'ckbolt2', 'snbolt', 'snfeather', 'snbounce', 'snlance', 'ptbolt0', 'ptbolt1', 'ptmidas', 'ptrup'];
   const ZK = ['snow', 'ice', 'blizzard', 'present', 'echo', 'pot', 'breath', 'seal', 'pages', 'sandcircle', 'duelarena', 'tide', 'song', 'skate', 'winter', 'banner'];
-  const ITEM_IDS = Object.keys(FB.ITEMS);
+  const ITEM_IDS = Object.keys(FB.ITEMS).concat(FB.PT.LEGIDS);
   const F = { face: 1, moving: 2, atk: 4, flash: 8, giant: 16, hidden: 32, invis: 64, brush: 128, s0: 256, s1: 512, r0: 1024, r1: 2048, stun: 4096, ice: 8192, root: 16384, burn: 32768, cursed: 65536, marked: 1 << 17, jinx: 1 << 18, vorpal: 1 << 19, haste: 1 << 20, rampage: 1 << 21, prey: 1 << 22, dead: 1 << 23, hop: 1 << 24, dashing: 1 << 27, rift: 1 << 29 };
   const SKN = ['axe', 'slide', 'flare', 'turret', 'radio', 'ravage', 'hold', 'suplex', 'charge', 'scream', 'headtoss', 'rend', 'bolt', 'strike', 'fling', 'coffin', 'lunge', 'reap', 'sand', 'kiss', 'wave', 'snake', 'gazew', 'gaze', 'gather', 'breaker', 'skate', 'skateend', 'winter', 'coin', 'lmirage', 'pot', 'ripple', 'tide', 'pierce', 'excal', 'ding', 'fork', 'tap', 'snap', 'quiver', 'wings', 'rain', 'slam', 'pin', 'sunstaff', 'cloud', 'cloudride', 'begone', 'pull', 'smoke', 'sage', 'giant', 'snowglobe', 'unfinished', 'rite', 'memento', 'revive', 'hkorders', 'hkdash', 'hkmiss', 'hkcatch', 'hkcall', 'hkgrab', 'hkpull', 'hkletgo', 'rbhole', 'rbchance', 'rbthrow', 'rbcatch', 'rbult', 'reson', 'mice', 'signal', 'elftwirl', 'elffire', 'elfpilot', 'elfend', 'throw', 'rock', 'grab', 'leapoff', 'callhorse', 'ripstance', 'duelcall', 'cozy', 'rearup', 'ripparry', 'ripfly', 'kbdraw', 'kbdash', 'kbslash', 'ripwhiff', 'hazespin', 'hazedream', 'hazeland', 'ripthrust']; // skill animations the other players see
   const r0 = Math.round;
@@ -6809,30 +6820,31 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
 
   /* ---------- host: starting a match ---------- */
   N.buildMatch = function (opts) {
+    const TEAM = FB.PT.size(opts);
     const ps = players().slice().sort((a, b) => (b.presence.host === 1) - (a.presence.host === 1) || (a.peer < b.peer ? -1 : 1));
     const teams = [[], []], who = [[], []], names = [[], []];
     const pick = FB.assignQueue(ps.map(p => ({ id: p.peer, pr: p.presence.pr && FB.queueSize(p.presence.pr) ? p.presence.pr : { [p.presence.h]: 2 } })), Math.random);
-    const put = (p, t) => { if (teams[t].length >= FB.TEAM) t = 1 - t; if (teams[t].length >= FB.TEAM) return; const h = pick[p.peer] || 'red'; teams[t].push(h); who[t].push(p.peer); names[t].push(String(p.presence.n || 'Player').slice(0, 14)); };
+    const put = (p, t) => { if (teams[t].length >= TEAM) t = 1 - t; if (teams[t].length >= TEAM) return; const h = pick[p.peer] || 'red'; teams[t].push(h); who[t].push(p.peer); names[t].push(String(p.presence.n || 'Player').slice(0, 14)); };
     for (const p of ps) put(p, p.presence.t === 1 ? 1 : 0);
     for (let t = 0; t < 2; t++) {
       const pool = FB.HERO_IDS.filter(id => !teams[0].includes(id) && !teams[1].includes(id)).sort(() => Math.random() - 0.5);
-      while (teams[t].length < FB.TEAM) { teams[t].push(pool.length ? pool.pop() : FB.HERO_IDS[Math.random() * FB.HERO_IDS.length | 0]); who[t].push(0); names[t].push(''); }
+      while (teams[t].length < TEAM) { teams[t].push(pool.length ? pool.pop() : FB.HERO_IDS[Math.random() * FB.HERO_IDS.length | 0]); who[t].push(0); names[t].push(''); }
     }
-    const lanes = [0, 1].map(t => { const forced = {}, left = [2, 2, 2]; who[t].forEach((peer, i) => { if (!peer) return; const pl = (N.players().find(p => p.peer === peer) || { presence: {} }).presence.ln; if (pl >= 0 && pl <= 2 && left[pl] > 0) { forced[i] = pl; left[pl]--; } }); return FB.assignLanes(Math.random, forced); });
-    return { id: Date.now().toString(36), teams, who, names, lanes, diff: opts.difficulty, pace: opts.pace, seed: (Math.random() * 1e9) | 0 };
+    const lanes = opts.plot ? null : [0, 1].map(t => { const forced = {}, left = [2, 2, 2]; who[t].forEach((peer, i) => { if (!peer) return; const pl = (N.players().find(p => p.peer === peer) || { presence: {} }).presence.ln; if (pl >= 0 && pl <= 2 && left[pl] > 0) { forced[i] = pl; left[pl]--; } }); return FB.assignLanes(Math.random, forced); });
+    return { id: Date.now().toString(36), teams, who, names, lanes, diff: opts.difficulty, pace: opts.plot ? 1 : opts.pace, plot: opts.plot ? 1 : undefined, seed: (Math.random() * 1e9) | 0 };
   };
   N.announce = function (m) { N.setPresence({ m }); };
   N.worldOpts = function (m) {
     const humans = [];
-    m.who.forEach((l, t) => l.forEach((peer, i) => { if (peer) humans.push(t * FB.TEAM + i); }));
-    return { teams: m.teams, humans, lanes: m.lanes, names: m.names, seed: m.seed, difficulty: m.diff, pace: m.pace };
+    m.who.forEach((l, t) => l.forEach((peer, i) => { if (peer) humans.push(t * FB.PT.size(m) + i); }));
+    return { plot: !!m.plot, teams: m.teams, humans, lanes: m.lanes, names: m.names, seed: m.seed, difficulty: m.diff, pace: m.pace };
   };
-  N.heroOf = (w, m, peer) => { for (let t = 0; t < 2; t++) { const i = m.who[t].indexOf(peer); if (i >= 0) return w.heroes[t * FB.TEAM + i]; } return null; };
+  N.heroOf = (w, m, peer) => { for (let t = 0; t < 2; t++) { const i = m.who[t].indexOf(peer); if (i >= 0) return w.heroes[t * FB.PT.size(m) + i]; } return null; };
 
   N.beginHost = function (w, m) {
     statBox(); N.world = w; N.match = m; N.active = true; N.role = 'host'; N.pending = []; N.sendT = 0; N.privT = 0; N.dels = []; N.known = new Set();
     N.remote = new Map();
-    for (let t = 0; t < 2; t++) m.who[t].forEach((peer, i) => { if (!peer) return; const h = w.heroes[t * FB.TEAM + i]; if (peer === N.me().peer) w.player = h; else { N.remote.set(peer, h); h.autoLevel = true; } });
+    for (let t = 0; t < 2; t++) m.who[t].forEach((peer, i) => { if (!peer) return; const h = w.heroes[t * FB.PT.size(m) + i]; if (peer === N.me().peer) w.player = h; else { N.remote.set(peer, h); h.autoLevel = !m.plot; } });
   };
   N.beginClient = function (w, m) {
     N.hist = []; N.pd = null; N.pdEnd = 0; N.rtt = 0; N.off = undefined; N.pingAt = 0; statBox();
@@ -6878,6 +6890,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     if (N.role !== 'host' || !N.active || m.isMe) return;
     const h = N.remote.get(m.peer), d = m.data, w = N.world; if (!h || !d) return;
     if (d.k === 'buy') w.buy(h, ITEM_IDS[d.i]); else if (d.k === 'sell') w.sell(h, ITEM_IDS[d.i]); else if (d.k === 'imb') { const it = ITEM_IDS[d.w]; if (it && h.items.includes(it) && FB.ITEMS[it].passive && /imbue|mystic/.test(FB.ITEMS[it].passive)) { h.imb = h.imb || {}; if (FB.imbueSlots(h.hero, it).includes(d.i | 0)) h.imb[it] = d.i | 0; } }
+    else if (d.k === 'pt') { if (w.pt) { FB.ptAct(w, h, Object.assign({}, d, { id: ITEM_IDS[d.i] })); N.privT = 0; N.sendT = 0; } }
     else if (d.k === 'bzb') { const k = FB.bzbKeys[d.i | 0]; if (h.hero === 'beelzebub' && k) FB.bzbStore(w, h, k); }
     else if (d.k === 'rank') w.rankUp(h, d.i | 0); else if (d.k === 'al') h.autoLevel = !!d.v;
   }
@@ -6941,7 +6954,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     N.known = cur; N.dels = N.dels.filter(d => now - d[1] < 3000);
     const row = h => [h.id, r0(FB.jkUnseen(h) ? h.jk.lx : h.x), r0(FB.jkUnseen(h) ? h.jk.ly : h.y), r0(h.hp), h.maxhp, r0(h.shield), flagsOf(h, w), h.level, h.st.stun || h.st.root || h.dead ? 0 : r0(w.speedOf(h) * (h.casting ? (h.casting.slow === undefined ? 0.25 : h.casting.slow) : 1)), ccOf(h), h.hero === 'cluck' ? FB.ckPack(w, h) : h.hero === 'cain' ? FB.cnPack(w, h) : h.hero === 'ripper' ? FB.jkPack(w, h) : h.hero === 'stolas' ? FB.stlPack(w, h) : h.hero === 'beelzebub' ? FB.bzbPack(w, h) : 0, h.anim && SKN.indexOf(h.anim.name) >= 0 ? [SKN.indexOf(h.anim.name) + 1, r0((h.anim.a || 0) * 100), r0((h.anim.t || 0) * 100), h.anim.row === undefined ? -1 : h.anim.row] : 0, h.st.wound ? h.st.wound.n : 0], gho = w.ents.filter(h => h.bzOf && h.gst); // one hero (or a ghost of one) in a snapshot
     const a = {
-      t: +w.time.toFixed(2), s: w.score, f: w.fallen, w: w.winner, bt: r0(w.bossT), ob: FB.objPack(w), bk: w.nextBoss ? FB.BOSS.SUBS.indexOf(w.nextBoss) : -1, bm: w.mbOn ? 1 : 0, bs: bossPack(w),
+      t: +w.time.toFixed(2), s: w.score, f: w.fallen, w: w.winner, bt: r0(w.bossT), ob: FB.objPack(w), pt: w.pt ? FB.ptPack(w) : undefined, bk: w.nextBoss ? FB.BOSS.SUBS.indexOf(w.nextBoss) : -1, bm: w.mbOn ? 1 : 0, bs: bossPack(w),
       h: w.heroes.map(row), g: gho.length ? gho.map(h => row(h).concat([FB.HERO_IDS.indexOf(h.hero), h.bzOf.id, r0((w.time - h.gst.t0) * 100), h.gst.out >= 0 ? r0((w.time - h.gst.out) * 100) : -1, h.snow ? h.snow.n : 0])) : undefined, zm: w.heroes.some(h => h.hero === 'beelzebub') ? FB.bzbMarks(w) : undefined,
       p: w.projs.map(p => [Math.max(0, PK.indexOf(p.kind)), r0(p.x), r0(p.y), r0((p.dir || 0) * 100), r0(p.z || 0), p.team]),
       z: w.zones.filter(z => z.kind && ZK.includes(z.kind)).map(z => [ZK.indexOf(z.kind), r0(z.x), r0(z.y), r0(z.r), +z.age.toFixed(2), z.delay, z.team]),
@@ -6964,7 +6977,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
           r0(h.cds[0] * 10), r0(h.cds[1] * 10), r0(h.cds[2] * 10), r0(h.cds[3] * 10), h.items.map(i => ITEM_IDS.indexOf(i)), r0(h.stam * 10), h.maxStam, Math.round(h.ammo), h.maxAmmo, r0(h.reload * 10),
           h.souls, r0(h.respawn * 10), r0(h.recall * 10), h.home ? 1 : 0, r0(h.cdr * 100), r0(h.power), r0(h.range), r0(h.armor), h.autoLevel ? 1 : 0, h.hunt ? Object.entries(h.hunt).filter(([, v]) => v.n > 0).map(([k, v]) => [+k, v.n]) : 0, h.dream || 0, h.coffin || 0, Math.round((h.wpn || 0) * 100), Math.round(h.mom || 0), h.duel ? 1 : 0, h.eg ? [h.eg.left, h.eg.hold >= 0 ? Math.round((w.time - h.eg.hold) * 100) : -1, Math.round(Math.max(0, Math.min(99, h.eg.win - w.time)) * 10), Math.round((h.eg.a || 0) * 100)] : 0, h.rip ? 1 : 0, h.items.filter(k => FB.ITEMS[k].act).map(k => r0(((h.icd && h.icd[k]) || 0) * 10)), (h.used || []).map(k => ITEM_IDS.indexOf(k)), h.chg ? h.chg.n : 0, h.rk || 0, h.bz || 0, (h.anim && SKN.indexOf(h.anim.name) + 1) || 0, h.snow ? h.snow.n : 0, h.flk || 0, Math.round(h.luck || 0), h.rb ? h.rb.n : 0, Math.round(h.heat || 0), h.rad ? h.rad.n : 0, Math.round(Math.max(0, h.sg && h.sg.until > w.time ? h.sg.until - w.time : 0) * 10), h.shards || 0, h.shatter || 0, Math.round(h.lzs || 0), FB.rabbitOpen && h.hero === 'rabbit' && FB.rabbitOpen(w, h) ? 1 : 0, FB.rbPack ? FB.rbPack(w, h) : 0, Math.round((h.dmg || 0) * 10)]),
         S: w.heroes.map(h => [h.id, r0(h.od || 0), r0(h.hd || 0), r0(h.heal || 0), r0(h.ak || 0)]),
-        F: w.frags.map(f => [f.id, r0(f.x), r0(f.y), f.owner]),
+        D: w.pt ? FB.ptPriv(w) : undefined, F: w.frags.map(f => [f.id, r0(f.x), r0(f.y), f.owner]),
         T: w.ents.filter(e => (e.kind === 'tower' || e.kind === 'core') && !e.dead).map(e => [e.id, r0(e.hp), e.maxhp, e.weak ? 1 : 0]),
       });
     }
@@ -7042,6 +7055,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
             e.px = e.x; e.py = e.y; e.sa = now;
           } else place(e, a[1], a[2], now, d.t);
         }
+        if (d.pt) FB.ptUnpack(w, d.pt);
         { const old = w.projs || [], used = new Set(), dtS = Math.max(0.03, Math.min(0.3, (now - (N.lastSnap || now - 66)) / 1000)); N.lastSnap = now;
           w.projs = (d.p || []).map(a => {
             const p = { kind: PK[a[0]], x: a[1], y: a[2], dir: a[3] / 100, z: a[4], team: a[5], owner: { kind: 'hero' }, bx: a[1], by: a[2], t0: now };
@@ -7079,6 +7093,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
         }
         for (const a of d.S || []) { const h = N.byId.get(a[0]); if (h) { h.od = a[1]; h.hd = a[2]; h.heal = a[3]; h.ak = a[4] || 0; } }
         w.frags = (d.F || []).map(a => ({ id: a[0], x: a[1], y: a[2], owner: a[3], t: 9 }));
+        if (w.pt) { FB.ptPrivIn(w, d.D); FB.ptTowersIn(w, d.T); continue; }
         const up = new Set(); for (const a of d.T) { const e = N.byId.get(a[0]); if (e) { e.hp = a[1]; e.maxhp = a[2]; if (a[3] && !e.weak) { e.weak = true; e.range += 30; } up.add(e.id); } }
         for (const e of w.structures.slice()) if (!up.has(e.id)) { e.dead = true; e.hp = 0; const i = w.ents.indexOf(e); if (i >= 0) w.ents.splice(i, 1); w.structures.splice(w.structures.indexOf(e), 1); }
       }
@@ -7091,7 +7106,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     if (bs[4]) { const H = e.head || (e.head = {}); H.x = bs[4][0]; H.y = bs[4][1]; H.mode = bs[4][2] ? 'bite' : 'fly'; H.t0ms = now - bs[4][3]; H.face = bs[4][4]; } else e.head = null;
   }
   function removeEnt(w, id) {
-    const e = N.byId.get(id); if (!e || e.kind === 'hero') return;
+    const e = N.byId.get(id); if (!e || e.kind === 'hero' || (w.pt && e.kind === 'tower')) return;
     N.byId.delete(id); const i = w.ents.indexOf(e); if (i >= 0) w.ents.splice(i, 1); if (w.boss === e) w.boss = null;
   }
 
@@ -7110,7 +7125,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
   }
   N.clientFrame = function (dt) {
     const w = N.world, me = w.player, c = me.cmd, now = performance.now();
-    N.clientApply(); N.smooth(now);
+    N.clientApply(); N.smooth(now); if (FB.ptFrozen(w) || (w.pt && (me.st.ptphx || me.st.ptbean))) { c.mx = c.my = 0; c.dash = false; c.attack = false; c.cast = null; c.item = null; c.recall = false; N.pd = null; }
     // inside a D'Artagnan duel the arena floats off the map: our own walking must use the arena's bounds too, or we would be pushed into the map corner
     const inArena = FB.ARENA && (me.duel || (me.x - FB.ARENA.x) ** 2 + (me.y - FB.ARENA.y) ** 2 < 260 * 260);
     if (inArena) me.st.duel = Object.assign(me.st.duel || {}, { t: 1e3, x: FB.ARENA.x, y: FB.ARENA.y }); else if (me.st.duel) delete me.st.duel;
@@ -7384,7 +7399,7 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     if (act === 'dash') h.cmd.dash = true;
     else if (act === 'recall') h.cmd.recall = true;
     else if (act === 'reload') h.cmd.reload = true;
-    else if (typeof act === 'string' && act.startsWith('item')) { if (!h.dead) { h.cmd.item = +act.slice(4); if (ax !== undefined) { h.cmd.ax = ax; h.cmd.ay = ay; } } }
+    else if (typeof act === 'string' && act.startsWith('item')) { if (w.pt && !h.dead && FB.ptItem(h, +act.slice(4), ax, ay)) return; if (!h.dead) { h.cmd.item = +act.slice(4); if (ax !== undefined) { h.cmd.ax = ax; h.cmd.ay = ay; } } }
     else {
       const i = act;
       if (h.dead) return;
@@ -7462,9 +7477,9 @@ HeroBar.heroes=N;HeroBar.ready=Promise.all(Object.values(I).map(i=>i.decode().ca
     const press = (code, repeat) => { // true when the game used it
       const act = code === 'Escape' ? 'pause' : K.action(code); if (!act) return false;
       if (act === 'pause') { if (!repeat) G.ui.escape(); return true; }
-      if (act === 'shop') { if (!repeat) G.ui.toggleShop(); return true; }
+      if (act === 'shop') { if (!repeat && !(FB.ptShop && FB.ptShop())) G.ui.toggleShop(); return true; }
       if (act === 'boons') { if (!repeat) G.ui.toggleSkills(); return true; }
-      if (act === 'quickbuy') { if (!repeat) G.ui.quickBuy(); return true; }
+      if (act === 'quickbuy') { if (!repeat && !(G.world() && G.world().pt)) G.ui.quickBuy(); return true; }
       In.keys[code] = true; if (act === 'attack') In.mouse.down = true;
       if (repeat || !live()) return true;
       const h = G.me(), n = +act.slice(-1);

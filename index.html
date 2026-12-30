@@ -241,7 +241,7 @@ input#code{text-transform:uppercase;letter-spacing:.2em;text-align:center}
 #team0 h3{color:#8fc6ff}#team1 h3{color:#ff8c96}
 .team ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-height:48px}
 .team li{display:flex;align-items:center;gap:8px;font-size:15px;min-width:0}
-.team li canvas{width:30px;height:30px;flex:none;image-rendering:pixelated}
+.team li canvas{width:30px!important;height:30px!important;flex:none;image-rendering:pixelated}
 .team li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .team li.bot{color:var(--muted)}.team li em{font-style:normal;color:var(--gilt);font-size:12px}
 .team li.me span{color:var(--gilt)}
@@ -858,7 +858,7 @@ input:focus{border-color:#f0bc50;outline:none}
 <section id="s-online" class="screen" hidden>
   <header><button class="btn" id="btn-online-back">Back</button><h2>Play online</h2></header>
   <div class="scroll online">
-    <p class="hint">Make a room, then share its code. Friends open this same page, choose Play online and type the code. Up to 10 players share two teams, and bots fill every empty seat.</p>
+    <p class="hint">Make a room, then share its code. Friends open this same page, choose Play online and type the code. Up to 12 players share two teams (8 in Plot Twist), and bots fill every empty seat. The host picks the game mode in the waiting room.</p>
     <label class="field"><span>Your name</span><input id="nick" maxlength="14" autocomplete="off" spellcheck="false"></label>
     <details class="adv"><summary>Server address (optional)</summary><p class="hint">Leave this empty if you opened the game from a Fablebound server (the page finds it by itself). Otherwise paste the address of the server you or a friend runs, for example <b>192.168.1.20:8080</b> or <b>https://something.trycloudflare.com</b>.</p><input id="server" placeholder="Server address" autocomplete="off" autocapitalize="off" spellcheck="false"></details>
     <button id="btn-create" class="btn primary">Create a room</button>
@@ -876,7 +876,7 @@ input:focus{border-color:#f0bc50;outline:none}
       <div class="team" id="team0"><h3>King of Neverland</h3><ul></ul><button class="btn" id="btn-team0">Join Neverland</button></div>
       <div class="team" id="team1"><h3>Demon King</h3><ul></ul><button class="btn" id="btn-team1">Join the Demon King</button></div>
     </div>
-    <h3 class="sub">Your lane (two heroes per lane)</h3>
+    <h3 class="sub pt-lanes">Your lane (two heroes per lane)</h3>
     <div id="lobby-lanes" class="seg"><button data-ln="-1">Any</button><button data-ln="0">Top</button><button data-ln="1">Mid</button><button data-ln="2">Bottom</button></div>
     <h3 class="sub">Your hero queue <small id="queue-count"></small></h3>
     <p class="hint">Pick at least 3 heroes. Tap a hero to cycle: <b>★★ double</b> (almost guaranteed), <b>★ single</b>, <b>– no priority</b> (your last choice), then off. Nobody gets the same hero as anyone else, so if two players want one, the higher priority wins.</p>
@@ -921,6 +921,10 @@ input:focus{border-color:#f0bc50;outline:none}
   <div class="scroll prose" id="changes-body">
     <p>Balance updates only, newest first.</p>
     <h3>Latest</h3>
+    <h4>Stolas</h4>
+    <ul><li>Wingbeat without the mask: the scythe now drags everybody it catches the whole way, out and back, and flies 180 instead of 260.</li></ul>
+    <h4>New mode: Plot Twist</h4>
+    <ul><li>4 against 4 on one lane, best of 5 rounds. Pick it in Play with bots, or in the waiting room when you play online.</li><li>Every round opens with a plot twist, then you pick 3 items and spend boons. After 90 seconds a second twist arrives.</li><li>10 twists, and none comes up twice in a match. Before round 4 one random player on each team picks one of three legendary items. Both teams get the same three, drawn at random.</li></ul>
     <h4>Aiming and watching</h4>
     <ul><li>Slow moves now go where your mouse is when they go off, not where it was when you pressed: Captain's Orders, Dead Man's Anchor, throws, leaps, cones and many more. The ghosts of Hivemind do the same and show you a line.</li><li>When you have fallen you can watch your allies: A and D, or a click, for the next one.</li></ul>
     <h4>D'Artagnan</h4>

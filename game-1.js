@@ -499,7 +499,7 @@ FB.copyText = function (text, cb) {
       ab: [
         A('Grand Pas', 40, 250, 'Mask off: she marks a spot up to 250 away (also behind walls), is gone 0.4s later and strikes there from above: 75 spirit damage (0.6 spirit scaling) to everybody inside 60, and if she hits anyone she heals 6% of her max health. Mask on: five feathers in a fan, 300 far, 40 spirit damage each (1.6 spirit scaling). Several feathers in the same enemy each do 30% less than the one before. Both versions share the cooldown.', 'line',
           [{ heal: 0.06, snare: 1, text: 'Mask off: heals 6% more (12% together). Mask on: the feathers slow by 25% and stop dashes for 3s.' }, { cdSec: 25, text: '-25s cooldown.' }, { sp: 0.8, hop: 1, text: 'Mask off: the scaling becomes 1.4. Mask on: each feather bounces once, to the nearest other enemy within 120, for 30% of the damage.' }]),
-        A('Wingbeat', 30, 260, 'Mask off: she throws the scythe. It flies 260 out for 1s and back to her for 1s, over walls, and does 70 spirit damage per second (0.3 spirit scaling per second) to everybody it touches. When it comes home it drags everybody it hit back to her. She stands and waits for it. Mask on: one big feather, 430 far, goes through everybody on its way: 75 spirit damage (1.5 spirit scaling). Small feathers then circle them for 3s, and her normal attacks on them do 10% more as spirit damage (0.2 spirit scaling). Both versions share the cooldown.', 'line',
+        A('Wingbeat', 30, 180, 'Mask off: she throws the scythe. It flies 180 out for 1s and back to her for 1s, over walls, and does 70 spirit damage per second (0.3 spirit scaling per second) to everybody it touches. Whoever it catches is dragged along the whole way, out and back to her: they cannot walk or dash, but they can still attack and use moves. Walls stop them. She stands and waits for it. Mask on: one big feather, 430 far, goes through everybody on its way: 75 spirit damage (1.5 spirit scaling). Small feathers then circle them for 3s, and her normal attacks on them do 10% more as spirit damage (0.2 spirit scaling). Both versions share the cooldown.', 'line',
           [{ dps: 20, orbit: 3, text: 'Mask off: +20 damage per second. Mask on: the feathers circle them 3s longer.' }, { cdSec: 15, text: '-15s cooldown.' }, { plume: 1, ldmg: 100, text: 'Mask off: a feather sticks in everybody hit for 7s, and your whole team has 10% spirit lifesteal against them. Mask on: +100 spirit damage.' }]),
         A('Behind the Mask', 15, 0, 'She puts her owl mask on, or takes it off. Mask off she fights with the scythe and builds up heat; mask on she shoots feathers from afar. Grand Pas and Wingbeat change with it. Putting it on takes 1s (it counts after 0.61s), taking it off 0.56s (after 0.39s). A stun interrupts it.', 'self',
           [{ cdSec: 5, text: '-5s cooldown.' }, { ward: 1, text: 'Every swap gives 15% weapon and spirit resist for 7s.' }, { fast: 1, text: 'Mask on: 15% faster fire rate. Mask off: +2m movement speed.' }]),
@@ -882,7 +882,7 @@ FB.copyText = function (text, cb) {
       dash: [N('misc', 'Dash distance', 85), N('misc', 'Dash charges', 3)],
       ab: [
         [Object.assign(M(75, 0, 0.6, 0, 'Mask off: spirit damage'), { bp: 'sp' }), Object.assign(N('heal', 'Mask off: heal on a hit', 6, 0, '% of max health'), { bv: ['heal', 100] }), N('misc', 'Mask off: radius', 60), N('misc', 'Mask off: hits after', 0.56, 0, 's'), M(40, 0, 1.6, 0, 'Mask on: spirit damage per feather'), N('misc', 'Mask on: feathers', 5), N('misc', 'Mask on: every further feather in the same enemy', -30, 0, '%'), N('misc', 'Mask on: range', 300)],
-        [Object.assign(M(70, 0, 0.3, 0, 'Mask off: spirit damage per second'), { bv: ['dps'] }), N('misc', 'Mask off: flies out and back', '1s + 1s'), N('misc', 'Mask off: afterwards', 'Drags them to her'), Object.assign(M(75, 0, 1.5, 0, 'Mask on: spirit damage'), { bv: ['ldmg'] }), Object.assign(DU(3, 'Mask on: feathers circle them'), { bv: ['orbit'] }), N('misc', 'Mask on: her attacks on them', 10, 0, '% more'), D('magic', 'Mask on: extra on each of those attacks', 0, 0, 0.2, 0), N('misc', 'Mask on: range', 430)],
+        [Object.assign(M(70, 0, 0.3, 0, 'Mask off: spirit damage per second'), { bv: ['dps'] }), N('misc', 'Mask off: flies out and back', '1s + 1s'), N('misc', 'Mask off: flies out', 180, 0, ' range'), N('stun', 'Mask off: dragged along', 'Until it is back (up to 2s)'), Object.assign(M(75, 0, 1.5, 0, 'Mask on: spirit damage'), { bv: ['ldmg'] }), Object.assign(DU(3, 'Mask on: feathers circle them'), { bv: ['orbit'] }), N('misc', 'Mask on: her attacks on them', 10, 0, '% more'), D('magic', 'Mask on: extra on each of those attacks', 0, 0, 0.2, 0), N('misc', 'Mask on: range', 430)],
         [N('misc', 'Mask on after', 0.61, 0, 's'), N('misc', 'Mask off after', 0.39, 0, 's'), D('magic', 'Mask on: spirit damage per shot', 44, 3.2, 0.12, 0), N('misc', 'Mask on: time between shots', 0.9, 0, 's'), N('misc', 'Mask on: shots before a reload', 7), N('misc', 'Mask on: range', 300)],
         [Object.assign(M(125, 0, 0.3, 0, 'Spirit damage, 1 hero invited'), { bv: ['dmg'], bp: 'sp' }), N('misc', 'Every further hero', 50, 0, '% more for all'), N('misc', 'Throw after', '2.5s (mask off 2.6s)'), DU(1.5, 'You steer the feather'), N('stun', 'Invited', 'Frozen until the end'), N('misc', 'Troopers', 'Not touched')],
       ],
@@ -1265,7 +1265,7 @@ FB.copyText = function (text, cb) {
   FB.heldFrom = (src, t) => !!t.st.grabbed && !(src && (src.id === t.st.grabbed.by || (src.owner && src.owner.id === t.st.grabbed.by)));
   const setDown = (w, t) => { t.bfBy = undefined; t.pinned = false; w.emit('fx', { fx: 'launch', id: t.id, t: 0.001, hold: 0 }); }; // back on their feet, on every screen
   // h can no longer hold anyone (dead, turned to stone, grabbed himself...): everyone he has is free at once.
-  FB.letGo = (w, h) => {
+  FB.letGo = (w, h) => { if (h.bzOf && h.stl && h.stl.wheel) { FB.stlDrop(w, h.stl.wheel); h.stl.wheel = null; }
     for (const t of w.heroes) {
       const mine = t.st.grabbed && t.st.grabbed.by === h.id; if (!mine && t.bfBy !== h.id && !(h.pin && h.pin.v === t && t.pinned)) continue;
       if (mine && t.st.grabbed.cof !== undefined) t.hidden = false;
@@ -1279,7 +1279,7 @@ FB.copyText = function (text, cb) {
   const CCS = new Set(['stun', 'root', 'fear', 'sleep', 'silence', 'grab']);
   class World {
     constructor(opts) {
-      if (FB.useMap) FB.useMap(opts.training ? 'training' : 'big'); // training has its own small map
+      if (FB.useMap) FB.useMap(opts.training ? 'training' : opts.plot ? 'plot' : 'big'); // training has its own small map
       this.seed = opts.seed || (Math.random() * 1e9) | 0; this.rnd = U.rng(this.seed);
       this.diff = DIFF[opts.difficulty || 'normal'];
       this.pace = opts.pace || 1; // >1 gives faster matches
@@ -1293,7 +1293,7 @@ FB.copyText = function (text, cb) {
       this.structures = this.ents.slice();
       // Ant Tony keeps a lane shop beside every Guardian, on the side of his own base. When that Guardian falls, the shop is gone.
       this.posts = [];
-      if (!opts.training) for (const t of this.ents) {
+      if (!opts.training && !opts.plot) for (const t of this.ents) {
         if (t.kind !== 'tower' || t.sub !== 'guardian') continue;
         const b = M.bases[t.team], dx = b.x - t.x, dy = b.y - t.y, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l; let spot = null;
         for (const [back, side] of [[62, 34], [62, -34], [78, 0], [48, 52], [48, -52], [90, 30]]) { const x = t.x + ux * back - uy * side, y = t.y + uy * back + ux * side; if (!this.blocked(x, y, 12, t.team)) { spot = { x, y }; break; } }
@@ -1302,18 +1302,19 @@ FB.copyText = function (text, cb) {
       }
       // Camps wake up late: tier 1 at 2:00, tier 2 at 5:00, tier 3 at 8:00.
       this.camps = M.camps.map(c => { const at = [120, 300, 480][c.tier - 1] / this.pace; return { ...c, t: at, spawnAt: at, alive: [] }; });
-      this.boss = null; this.bossT = FB.bossFirst ? FB.bossFirst(this) : 180 / this.pace; if (FB.objInit) FB.objInit(this);
+      this.boss = null; this.bossT = FB.bossFirst ? FB.bossFirst(this) : 180 / this.pace; if (FB.objInit && !opts.plot) FB.objInit(this);
       const laneFor = [1, 1, 0, 0, 2, 2];
       opts.teams.forEach((list, team) => list.forEach((id, i) => {
         const h = this.makeHero(id, team, i);
-        h.lane = laneFor[i];
-        h.bot = opts.humans ? !opts.humans.includes(team * FB.TEAM + i) : !(team === 0 && i === 0 && !opts.allBots);
+        h.lane = laneFor[i]; const TEAM = FB.PT.size(opts);
+        h.bot = opts.humans ? !opts.humans.includes(team * TEAM + i) : !(team === 0 && i === 0 && !opts.allBots);
         if (opts.names && opts.names[team] && opts.names[team][i]) h.nick = opts.names[team][i];
         if (id === 'horseman') h.mounted = true;
         if (!h.bot) { this.player = h; h.autoLevel = opts.autoLevel === true; }
       }));
       if (opts.lanes) this.land(opts.lanes);
       if (opts.training) this.setupTraining();
+      if (opts.plot) FB.ptInit(this);
     }
     // The heroes fly out to their lanes and land together: two to a lane, each duo side by side near their inner tower.
     land(lanes) {
@@ -1393,6 +1394,7 @@ FB.copyText = function (text, cb) {
       if (h.hero === 'stolas' && FB.stlWard(h)) { const r = FB.stlWard(h); bres = 1 - (1 - bres) * (1 - r); sres = 1 - (1 - sres) * (1 - r); } // Behind the Mask: 15% of both after a swap
       if (h.hero === 'cluck' && FB.ckStats) { const r = FB.ckStats(h, s); if (r.b) bres = 1 - (1 - bres) * (1 - r.b); if (r.s) sres = 1 - (1 - sres) * (1 - r.s); }
       if (FB.bbApply) FB.bbApply(h, s); // Mid-boss crystals
+      if (this.pt) FB.ptStats(this, h, s);
       const inv = FB.invest(h.items);
       s.wpn += inv.wpn; s.power += inv.spirit; if (h.pass.boundless) s.power *= 1.15; /* Boundless Spirit */ if (h.hero === 'beelzebub') s.power *= FB.bzbPower(h); /* Eternal Consumption boon 2 */ s.hp *= (1 + inv.hp) * (1 + s.hpm); s.dmg *= 1 + s.wpn;
       s.armor = bres >= 0.99 ? 9900 : bres / (1 - bres) * 100; s.resist = sres >= 0.99 ? 9900 : sres / (1 - sres) * 100;
@@ -1505,6 +1507,7 @@ FB.copyText = function (text, cb) {
       if (t.st.rbweak) amt *= 1 + t.st.rbweak.amt; // Out of Time: too slow, so 25% more damage taken
       if (hero && hero.hero === 'hook' && hero.st.dread && t.team !== hero.team) amt *= 1 + FB.boon(hero, 2, 'dwpn'); // Dread Boon 3: +5% damage while it lasts
       if (t.kind === 'hero' && t.pass && t.pass.spellbr && type === 'magic' && amt > 175 && this.time >= (t.sbkCd || 0)) { t.sbkCd = this.time + 9; amt *= 0.35; this.emit('text', { x: t.x, y: t.y - 20, text: 'SPELLBREAKER', c: '#b8a0ff' }); } // Spellbreaker
+      if (this.pt) amt = FB.ptMul(this, src, hero, t, amt, opt);
       let noFx = false;
       if (t.kind === 'hero' && t.pass && t.pass.plated && opt.basic && type === 'phys' && src && src !== t) { // Plated Armor
         if (this.rnd() < 0.3) { this.emit('text', { x: t.x, y: t.y - 20, text: 'DEFLECT', c: '#c8d0d8' }); return; }
@@ -1534,7 +1537,7 @@ FB.copyText = function (text, cb) {
       if (t.kind === 'hero' && t.npcres && type === 'phys' && src && (src.kind === 'minion' || src.kind === 'neutral' || src.kind === 'boss')) amt *= 1 - t.npcres; // Monster Rounds
       let rsP = 0;
       let def = type === 'magic' ? t.resist || 0 : type === 'true' ? 0 : t.armor || 0;
-      { const down = (type === 'magic' && t.st.sdown ? t.st.sdown.amt : 0) + (type !== 'true' && t.st.sleep ? t.st.sleep.rd || 0 : 0) + (type === 'phys' && t.st.pixie ? 0.08 : 0) + (type === 'phys' && t.st.hex ? 0.13 : 0) + (type === 'phys' && t.st.rusty ? 0.10 : 0) + (type === 'phys' && t.st.hollowd ? 0.10 : 0) + (type === 'phys' && t.st.alch ? t.st.alch.amt : 0) + (type === 'phys' && t.st.haura ? t.st.haura.amt : 0) + (type === 'phys' && t.st.bdown ? t.st.bdown.amt : 0) - (type === 'magic' && t.st.song ? t.st.song.sres || 0 : 0) + (type === 'magic' && t.st.wolf ? 0.10 : 0) + (type === 'magic' && t.st.mvuln ? 0.08 : 0) + (type === 'magic' && t.st.bzflies ? t.st.bzflies.amt : 0); if (down) { const q = Math.max(-0.5, def / (100 + def) - down); def = q / (1 - q) * 100; } } // resist shred can push below zero // resist shred (Crushing Tide; Scattering Sand on sleepers)
+      { const down = (type === 'magic' && t.st.sdown ? t.st.sdown.amt : 0) + (type !== 'true' && t.st.sleep ? t.st.sleep.rd || 0 : 0) + (type === 'phys' && t.st.pixie ? 0.08 : 0) + (type === 'phys' && t.st.hex ? 0.13 : 0) + (type === 'phys' && t.st.rusty ? 0.10 : 0) + (type === 'phys' && t.st.hollowd ? 0.10 : 0) + (type === 'phys' && t.st.alch ? t.st.alch.amt : 0) + (type === 'phys' && t.st.haura ? t.st.haura.amt : 0) + (type === 'phys' && t.st.bdown ? t.st.bdown.amt : 0) + (type === 'phys' && t.st.ptdura ? FB.PT.DURA.SHRED : 0) - (type === 'magic' && t.st.song ? t.st.song.sres || 0 : 0) + (type === 'magic' && t.st.wolf ? 0.10 : 0) + (type === 'magic' && t.st.mvuln ? 0.08 : 0) + (type === 'magic' && t.st.bzflies ? t.st.bzflies.amt : 0); if (down) { const q = Math.max(-0.5, def / (100 + def) - down); def = q / (1 - q) * 100; } } // resist shred can push below zero // resist shred (Crushing Tide; Scattering Sand on sleepers)
       if (hero && hero.apNow && opt.basic && type === 'phys') def = 0; // Armor Piercer ignores bullet resist
       amt *= 100 / (100 + def); rsP = Math.round(100 - 10000 / (100 + def));
       if (type === 'phys' && t.st.bres && !(hero && hero.apNow && opt.basic)) amt *= 1 - t.st.bres.amt; // En Garde Boon 2: weapon resistance
@@ -1545,7 +1548,7 @@ FB.copyText = function (text, cb) {
         // Backdoor protection: structures resist heroes who arrive without minions.
         if (t.coverT !== this.time) { t.coverT = this.time; t.covered = this.ents.some(m => m.kind === 'minion' && m.team !== t.team && !m.dead && U.d2(m.x, m.y, t.x, t.y) < 250 * 250); }
         if (!t.covered) amt *= 0.35;
-        if (this.time > 840 / this.pace) amt *= 1 + (this.time - 840 / this.pace) / 200;
+        if (this.pt) { if (this.pt.rt > FB.PT.OT) amt *= 1 + (this.pt.rt - FB.PT.OT) / 45; } else if (this.time > 840 / this.pace) amt *= 1 + (this.time - 840 / this.pace) / 200;
       }
       if (t.bars && t.shield > 0) for (const b of t.bars) if (b.res && b.until > this.time && ((b.res === 'sres' && type === 'magic') || (b.res === 'bres' && type === 'phys'))) { amt *= 0.82; break; } // Blessed Ribbon / Ironweave
       if (t.kind === 'hero' && t.pass && t.pass.berserk && amt > 0 && src) {
@@ -1590,6 +1593,7 @@ FB.copyText = function (text, cb) {
         if (t.kind === 'hero') hero.lastHeroHit = this.time;
         const hit = t !== hero && t.kind !== 'tower' && t.kind !== 'core';
         if (hit && opt.basic && src === hero && !noFx && !opt.soft) {
+          if (this.pt) FB.ptHit(this, hero, t);
           if (hero.pass.wolfs) { this.status(t, 'wolf', { t: 8 }); for (const a of this.alliesIn(hero.team, hero.x, hero.y, 650)) a.st.sls = { t: 8, amt: 0.10 }; } // Wolfsbane Fang
           if (hero.pass.turtle) { const b = t.st.tbuild = t.st.tbuild || { t: 3, n: 0 }; b.t = 3; if (++b.n >= 4) { delete t.st.tbuild; this.status(t, 'slow', { t: 3, amt: 0.24 }); this.status(t, 'dashdown', { t: 3, amt: 0.20 }); this.emit('text', { x: t.x, y: t.y - 16, text: 'TURTLE', c: '#7fe3ff' }); } } // Turtle Rounds
           if (hero.pass.hollow && hero.hiHp) this.status(t, 'hollowd', { t: 8 }); // Hollow Point
@@ -1628,6 +1632,7 @@ FB.copyText = function (text, cb) {
         if (hero.hero === 'dartagnan' && !opt.dot && t !== hero) FB.gainMom(this, hero, t.kind === 'hero' ? 6 : 3); // Momentum
         if (hero.ls && hero.ls.id === t.id) { if (this.time > hero.ls.until) hero.ls = null; else this.heal(hero, amt * hero.ls.amt); } // Riposte Boon 3: lifesteal on the marked foe
       }
+      if (this.pt) FB.ptHurt(this, src, hero, t, left, amt, opt);
       if (t.kind === 'hero') t.recall = 0;
       if (t.kind === 'neutral' || t.kind === 'boss') t.aggro = src && src.kind !== 'hero' && src.owner ? src.owner : src;
       if (t.kind === 'hero' && left > 0) this.logHit(src, hero, t, amt, type, opt, rsP);
@@ -1639,6 +1644,7 @@ FB.copyText = function (text, cb) {
       }
       if (t.hp <= 0 && t.kind === 'hero' && t.rbMark && FB.rabbitSave && FB.rabbitSave(this, t)) return amt; // Second Chance Boon 3: time is rewound instead
       if (t.hp <= 0 && t.hero === 'lazarus' && t.kind === 'hero' && FB.lazDeath && FB.lazDeath(this, t, src)) return amt; // The Thirteenth Hour
+      if (t.hp <= 0 && this.pt && t.kind === 'hero') { if (FB.ptSave(this, t, src)) return amt; if (t.st.ptphx) this.emit('fx', { fx: 'pt', n: 'eggcrack', x: t.x, y: t.y }); }
       if (t.hp <= 0) this.kill(t, src);
       return amt;
     }
@@ -1657,14 +1663,15 @@ FB.copyText = function (text, cb) {
       if (t.bzb && t.bzb.heal) amt *= 1 + t.bzb.heal; if (this.healSrc && this.healSrc !== t && this.healSrc.bzb && this.healSrc.bzb.heal) amt *= 1 + this.healSrc.bzb.heal; // the healing flies: what he gets and what he gives
       if (t.st.lstand) amt *= 0.7; // a lucky break: 30% less healing
       if (t.st.bleed) amt *= 0.6; // Toxic Bullets
-      const v = Math.min(amt, t.maxhp - t.hp); t.hp += v;
+      if (this.pt) { if (t.st.ptphx) return; amt = FB.ptHealMul(t, amt); }
+      const v = Math.min(amt, t.maxhp - t.hp); t.hp += v; if (this.pt) FB.ptHealed(this, t, amt, v);
       { const c = this.healSrc && this.healSrc.kind === 'hero' ? this.healSrc : t; if (c.kind === 'hero') c.heal = (c.heal || 0) + v; }
       if (v > 0 && t.kind === 'hero' && this.healSrc && this.healSrc.kind === 'hero' && this.healSrc.pass && this.healSrc.pass.tempo && this.time >= (this.healSrc.tpCd || 0)) { const s0 = this.healSrc; s0.tpCd = this.time + 0.5; s0.arT = this.time + 7; s0.arA = Math.max(s0.arA || 0, 0.35); this.status(s0, 'haste', { t: 7, amt: 1.25 * 4.1 / (s0.speed || 98) }); } // Healing Tempo
       if (v > 12) this.emit('heal', { x: t.x, y: t.y, v: Math.round(v), tid: t.id });
     }
     status(t, name, data) {
       if (t.bzOf && (name === 'bres' || name === 'sres' || name === 'haste')) t = t.bzOf; // a ghost's own buffs go to Beelzebub
-      if (t.rbStasis && !data.stasis) return; // nothing touches a hero held in Out of Time
+      if (t.sub === 'ptegg' || t.st.ptphx) return; if (t.rbStasis && !data.stasis) return; // nothing touches a hero held in Out of Time
       if (t.st.grabbed && !data.hold && (DEBUFFS.has(name) || name === 'nodash')) return; // held: only the grab itself has a say
       if (!this.alive(t) || t.kind === 'tower' || t.kind === 'core') return;
       if (name === 'slow' && t.st.slowres) data.amt *= 1 - t.st.slowres.amt; // Ice Skate: slow resistance
@@ -1701,14 +1708,14 @@ FB.copyText = function (text, cb) {
     }
     min() { return this.time * this.pace / 60; } // game minutes, for bounties that grow over time
     knockback(t, dir, distance, onWall) {
-      if (t.rbStasis || t.st.grabbed) return;
+      if (t.rbStasis || t.st.grabbed || t.sub === 'ptegg' || t.st.ptphx) return;
       if (!this.alive(t) || t.kind === 'tower' || t.kind === 'core' || t.kind === 'boss' || t.st.rampage || t.st.ccimmune) return;
       t.st.kb = { t: 0.22, vx: Math.cos(dir) * distance / 0.22, vy: Math.sin(dir) * distance / 0.22, onWall };
     }
 
     /* ---------- death and rewards ---------- */
     reward(h, gold, xp) {
-      let n = (gold || 0) + (xp || 0); if (!n) return;
+      let n = (gold || 0) + (xp || 0); if (!n || this.pt) return; // Plot Twist has no souls
       if (h.bot) n *= h.team === 0 ? 1 : this.diff.gold;
       n *= this.pace * FB.SOUL_RATE * (1 + (h.soulPct || 0)); h.gold += n; h.earned += n;
       while (h.level < MAX_LEVEL && h.earned >= LV_SOULS[h.level]) {
@@ -1771,7 +1778,7 @@ FB.copyText = function (text, cb) {
       if (t.kind === 'hero') { FB.letGo(this, t); if (t.st.grabbed && t.st.grabbed.cof !== undefined) t.hidden = false; t.hkhold = null; setDown(this, t); } // he drops whoever he holds, and is let go himself
       if (t.st.cursed && t.st.cursed.src && this.alive(t.st.cursed.src)) FB.summonSkeleton(this, t.st.cursed.src, t.x, t.y);
       if (t.kind !== 'tower' && t.kind !== 'core' && t.kind !== 'deploy' && t.kind !== 'summon') {
-        this.addCorpse(t);
+        if (t.sub !== 'ptegg') this.addCorpse(t);
       }
       if (t.kind === 'minion') {
         t.gone = true;
@@ -1779,9 +1786,9 @@ FB.copyText = function (text, cb) {
         if (killer && killer.kind === 'hero' && !near.includes(killer)) near.push(killer);
         { const worth = (100 + 2 * this.min()) * (t.sub === 'siege' ? 1.5 : 1) * (t.giant ? 1.6 : 1), share = [1, 0.54, 0.36, 0.25, 0.2, 0.16][Math.min(5, Math.max(0, near.length - 1))]; // Deadlock trooper bounty, shared like its orbs
           for (const h of near) this.reward(h, worth * share, 0); }
-        this.orbs.push({ x: t.x, y: t.y, z: 0, team: t.team, t: 4 });
+        if (!this.pt) this.orbs.push({ x: t.x, y: t.y, z: 0, team: t.team, t: 4 });
       } else if (t.kind === 'neutral') {
-        t.gone = true;
+        t.gone = true; if (t.sub === 'ptegg') FB.ptEgg(this, t, killer);
         if (killer) { const crew = this.alliesIn(killer.team, t.x, t.y, 280).filter(a => a.kind === 'hero'), worth = ({ wolf: 43, wisp: 85, troll: 189 }[t.sub] || 43) * (1 + 0.015 * this.min()); // Deadlock haunts: small, medium and large, split between allies
           for (const h of crew) {
           this.reward(h, worth / Math.max(1, crew.length), 0);
@@ -1810,7 +1817,10 @@ FB.copyText = function (text, cb) {
         if (k) FB.bzbEat(this, k, t); for (const h of helpers) if (h !== k) FB.bzbEat(this, h, t); // Eternal Consumption
         for (const h of helpers) if (h !== k) { h.a++; if (h.pass.dance) this.status(h, 'haste', { t: 3, amt: 0.3 }); }
         this.emit('kill', { killer: k ? k.hero : null, killerTeam: k ? k.team : 1 - t.team, victim: t.hero, victimTeam: t.team, kid: k ? k.id : 0, vid: t.id, assists: helpers.filter(h => h !== k).map(h => h.id) });
+        if (this.pt) FB.ptKill(this, t, k, helpers);
         t.hitBy = {};
+      } else if (t.kind === 'tower' && this.pt) {
+        t.gone = true; this.structures = this.structures.filter(o => o !== t); FB.ptFell(this, t);
       } else if (t.kind === 'tower') {
         t.gone = true; if (t.tier === 2) this.fallen[t.team]++;
         this.structures = this.structures.filter(o => o !== t);
@@ -1943,6 +1953,7 @@ FB.copyText = function (text, cb) {
       if (e.st.song) s += e.st.song.add; // Resonance
       if (e.mounted) s *= 1.18; // The Unending Hunt: faster in the saddle
       if (e.st.sleep) s *= 0.06; // asleep: barely able to move
+      if (this.pt) s = FB.ptSpeed(this, e, s);
       if (e.mom) s *= 1 + 0.015 * Math.floor(e.mom / 10); // Momentum
       if (e.kind === 'hero') {
         if (this.time - e.lastDmg > 5 && !e.st.slow) s *= 1.08; // out of combat
@@ -1963,12 +1974,13 @@ FB.copyText = function (text, cb) {
           const b = M.bases[h.team];
           h.dead = false; h.x = h.px = b.x + (h.slot - 2) * 20; h.y = h.py = b.y - 55 * (h.team ? -1 : 1);
           if (h.dummy) { h.x = h.px = h.hx; h.y = h.py = h.hy; }
+          if (this.pt) FB.ptRise(this, h);
           this.stats(h); h.hp = h.maxhp; h.stam = h.maxStam; h.lastDmg = -99; h.ai = {}; FB.wfill(h);
           this.emit('fx', { fx: 'respawn', x: h.x, y: h.y });
         }
         return;
       }
-      const c = h.cmd;
+      const c = h.cmd; if (this.pt && FB.ptHero(this, h, dt)) return;
       if (h.bot || h.autoLevel) this.autoRank(h);
       for (let i = 0; i < 4; i++) if (h.cds[i] > 0) h.cds[i] -= dt;
       if (h.hero === 'horseman' && FB.horsemanTick) FB.horsemanTick(this, h, dt);
@@ -2041,7 +2053,7 @@ FB.copyText = function (text, cb) {
       if (h.dash) return;
       if (h.st.fear) { const f = h.st.fear; this.move(h, Math.cos(f.dir) * this.speedOf(h) * dt, Math.sin(f.dir) * this.speedOf(h) * dt); return; }
       if (c.recall) {
-        c.recall = false;
+        c.recall = false; if (!this.pt)
         if (!h.recall && !home && !h.urn) h.recall = 4; // no recalling home with the Grail
       }
       let mx = c.mx, my = c.my; if (h.bzb && h.bzb.still) { mx *= FB.BZ.BEAM.WALK; my *= FB.BZ.BEAM.WALK; } const ml = Math.hypot(mx, my); // the lantern burns: he stands
@@ -2079,7 +2091,7 @@ FB.copyText = function (text, cb) {
       if (h.hero === 'lep' && h.rb && h.rb.n > 0 && c.attack) { const at = FB.lepAuto(this, h); h.rbT = at; if (at) { aim = Math.atan2(at.y - h.y, at.x - h.x); c.ax = at.x; c.ay = at.y; } } // Over the Rainbow: the bullets aim themselves
       if (c.dash) {
         c.dash = false;
-        if (h.stam >= 1 && !h.st.root && !h.st.hzhold && !h.st.nodash) { h.stam -= 1; h.recall = 0; FB.dash(this, h, Math.hypot(c.mx, c.my) > 0.05 ? Math.atan2(c.my, c.mx) : aim); }
+        if (h.stam >= 1 && !h.st.root && !h.st.hzhold && !h.st.nodash) { h.stam -= 1; h.recall = 0; if (this.pt) FB.ptDash(this, h); FB.dash(this, h, Math.hypot(c.mx, c.my) > 0.05 ? Math.atan2(c.my, c.mx) : aim); }
       }
       if (c.cast !== null) {
         const i = c.cast; c.cast = null;
@@ -2099,7 +2111,7 @@ FB.copyText = function (text, cb) {
             if (h.items.includes('reverb') && FB.imbueOf(h, i, 'reverb') && !(h.icd && h.icd.reverb > 0)) { (h.icd = h.icd || {}).reverb = 6.25; h.mrb = { until: this.time + 1.5, hit: new Set() }; }
             if (h.pass.kevlar && i === 3 && !(h.icd && h.icd.kevlar > 0)) { (h.icd = h.icd || {}).kevlar = 40; h.shield = (h.shield || 0) + 1000; (h.bars = h.bars || []).push({ until: this.time + 20, amt: 1000 }); h.kvT = this.time + 20; this.stats(h); this.emit('text', { x: h.x, y: h.y - 30, text: "DIVINER'S KEVLAR", c: '#ffe58a' }); }
             if (h.pass.lscroll) h.uw = i === 3 ? { until: this.time + 8, hit: new Set() } : null;
-            FB.spellsl(this, h);
+            FB.spellsl(this, h); if (this.pt) FB.ptCast(this, h, i);
             if (cast !== 'hold') h.cds[i] = FB.cdOf(h, i); // 'hold': the cooldown starts later (Death Mark)
             h.st.invis && h.hero !== 'lep' && delete h.st.invis;
             if (!(h.anim && h.anim.keep)) h.anim = { name: 'cast', t: 0.3 };
@@ -2132,7 +2144,7 @@ FB.copyText = function (text, cb) {
       const it = FB.ITEMS[id]; if (!it || h.items.includes(id)) return 'owned';
       if (FB.isUsed(h, id)) return 'used'; // consumed by an upgrade: gone for the rest of the match
       const cc = FB.compFor(h, it), swap = cc ? 1 : 0;
-      if (!(free || h.dead || h.home)) return 'away';
+      if (this.pt && !free) return 'away'; if (!(free || h.dead || h.home)) return 'away';
       if (h.gold < FB.price(h, id)) return 'gold';
       if (h.items.length - swap >= FB.slotsOf(this, h)) return 'slots';
       if (it.act && this.activesOf(h).length - (swap && FB.ITEMS[cc].act ? 1 : 0) >= FB.MAX_ACTIVE) return 'actives';
@@ -2156,7 +2168,8 @@ FB.copyText = function (text, cb) {
       h.icd = h.icd || {}; if ((h.icd[id] || 0) > 0 || h.st.coffin || h.st.noitem) return false;
       let extraCd = 0;
       const k = it.act.kind;
-      if (k === 'cleanse' || k === 'immune') { for (const n of ['stun', 'root', 'slow', 'fear', 'sleep', 'kb']) delete h.st[n]; if (k === 'immune') h.st.ccimmune = { t: 5 }; }
+      if (it.legend) { if (!FB.ptUse(this, h, k)) return false; if (k === 'lamp') return true; }
+      else if (k === 'cleanse' || k === 'immune') { for (const n of ['stun', 'root', 'slow', 'fear', 'sleep', 'kb']) delete h.st[n]; if (k === 'immune') h.st.ccimmune = { t: 5 }; }
       else if (k === 'invuln') { h.st.invuln = { t: 3 }; h.st.coffin = { t: 3 }; h.casting = null; }
       else if (k === 'frenzy') { h.fast = this.time + 6; this.status(h, 'haste', { t: 6, amt: 0.25 }); }
       else if (k === 'barrier') { h.shield = (h.shield || 0) + 200; (h.bars = h.bars || []).push({ until: this.time + 4, amt: 200 }); }
@@ -2295,7 +2308,9 @@ FB.copyText = function (text, cb) {
       if (e.kind === 'tower' || e.kind === 'core') {
         if (t.kind === 'hero') { e.ramp = e.rampT === t.id ? Math.min(1, (e.ramp || 0) + 0.25) : 0; e.rampT = t.id; dmg *= 1 + e.ramp; }
         else { e.ramp = 0; e.rampT = 0; if (t.kind === 'minion') dmg *= 1.5; }
-        this.proj(e, { kind: e.team ? 'thornball' : 'starball', dir: U.ang(e, t), homing: t, only: t, speed: 330, range: 700, r: e.sub === 'walker' ? 9 : 6, onHit: v => this.damage(e, v, dmg, 'phys') });
+        if (this.pt && e.sub === 'walker') { // a crystal: the shot leaves it from above, a moment after it lights up
+          this.emit('fx', { fx: 'pt', n: 'cshoot', id: e.id, x: e.x, y: e.y }); this.after(0.29, () => { if (e.dead || !this.alive(t)) return; const d0 = Math.max(30, U.dist(e, t)); this.proj(e, { kind: e.team ? 'ptbolt1' : 'ptbolt0', dir: U.ang(e, t), homing: t, only: t, speed: 420, range: 900, r: 9, z: 52, tick: q => { q.z = 52 * Math.min(1, U.dist(q, t) / d0); }, onHit: v => { this.emit('fx', { fx: 'pt', n: 'chit', x: v.x, y: v.y, team: e.team }); this.damage(e, v, dmg, 'phys'); } }); });
+        } else this.proj(e, { kind: e.team ? 'thornball' : 'starball', dir: U.ang(e, t), homing: t, only: t, speed: 330, range: 700, r: e.sub === 'walker' ? 9 : 6, onHit: v => this.damage(e, v, dmg, 'phys') });
       } else if (e.rift) { // Rift Troopers: the hit lands on the sheet's strike frame
         if (e.range > 60) this.after(0.45, () => { if (e.dead || e.gone || !this.alive(t)) return; this.proj(e, { kind: 'voidbolt', dir: U.ang(e, t), homing: t, only: t, speed: 260, range: 400, r: 6, onHit: v => { this.emit('fx', { fx: 'voidhit', x: v.x, y: v.y, team: e.team }); this.damage(e, v, dmg, 'phys', { quiet: t.kind === 'minion' }); } }); });
         else this.after(0.415, () => { if (e.dead || e.gone || !this.alive(t)) return; if (U.dist(e, t) <= e.range + t.r + e.r + 14) this.damage(e, t, dmg, 'phys', { quiet: t.kind === 'minion' }); });
@@ -2355,7 +2370,7 @@ FB.copyText = function (text, cb) {
           { let tp = e.path[e.wp]; if (e.off && e.wp < e.path.length - 1 && !e.rift) { const pv = e.path[e.wp - 1] || e.path[e.wp], nx = e.path[e.wp + 1], dx = nx.x - pv.x, dy = nx.y - pv.y, dl = Math.hypot(dx, dy) || 1; tp = { x: tp.x - dy / dl * e.off, y: tp.y + dx / dl * e.off }; } this.steer(e, tp, this.speedOf(e) * dt); }
         }
       } else if (e.kind === 'neutral' || e.kind === 'boss') {
-        if (e.proxyOf || e.ph) return;
+        if (e.proxyOf || e.ph) return; if (e.sub === 'ptegg') { e.x = e.hx; e.y = e.hy; return; }
         if (e.kind === 'boss' && FB.bossAI) { FB.bossAI(this, e, dt); return; }
         const leash = e.kind === 'boss' ? 180 : 190;
         if (e.aggro && (!this.alive(e.aggro) || U.d2(e.aggro.x, e.aggro.y, e.hx, e.hy) > leash * leash)) e.aggro = null;
@@ -2391,10 +2406,11 @@ FB.copyText = function (text, cb) {
     }
 
     updateVision() {
-      const src = [[], []];
+      const src = [[], []], fog = this.pt && FB.ptHas(this, 'dark_forest');
       for (const e of this.ents) {
         if (e.team > 1 || e.dead || e.gone || e.bzOf) continue;
         let r = e.kind === 'hero' ? (this.training ? 3000 : e.hero === 'mouse' ? 80 : e.st.encl ? 70 : 340) : e.kind === 'tower' || e.kind === 'core' ? 340 : e.kind === 'minion' ? 210 : e.sub === 'rocket' ? 280 : 150;
+        if (fog) r = Math.min(r, e.kind === 'minion' ? 120 : FB.PT.FOG);
         const perfect = e.hero === 'mouse' && e.st.song; // Blind Mouse sees perfectly inside his own Resonance circle: full range, even through brush
         src[e.team].push([e.x, e.y, perfect ? 340 : r, perfect]);
       }
@@ -2422,11 +2438,12 @@ FB.copyText = function (text, cb) {
     }
     step(dt) {
       if (this.winner !== null) return;
+      if (this.pt && FB.ptStep(this, dt)) return; // Plot Twist, between two fights: only its own clock runs
       this.time += dt;
       for (const e of this.ents) { e.px = e.x; e.py = e.y; }
-      if ((this.waveT -= dt) <= 0) { this.waveT = 24; this.spawnWave(); }
+      if ((this.waveT -= dt) <= 0) { if (this.pt) FB.ptWave(this); else { this.waveT = 24; this.spawnWave(); } }
       if (FB.objTick) FB.objTick(this, dt);
-      if (FB.bossTick) FB.bossTick(this, dt);
+      if (FB.bossTick && !this.pt) FB.bossTick(this, dt);
       if (FB.rabbitTick) FB.rabbitTick(this, dt);
       FB.bzbWorld(this, dt); // Beelzebub's ghosts and swarms
       for (const c of this.camps) {
@@ -3721,7 +3738,7 @@ FB.copyText = function (text, cb) {
             else if (ay !== -2) FB.hazeEnd(w, h, true);
             return 'hold';
           }
-          const p = { x: U.clamp(ax, 40, FB.MAP.S - 40), y: U.clamp(ay, 40, FB.MAP.S - 40) };
+          const p = { x: U.clamp(ax, 40, FB.MAP.S - 40), y: U.clamp(ay, 40, (FB.MAP.H || FB.MAP.S) - 40) };
           hz.x = p.x; hz.y = p.y; hz.phase = 'spin'; hz.t = 0.63;
           const r = FB.hazeR(h); hz.r = r;
           w.emit('fx', { fx: 'hazeplan', hid: h.id, mate: !hz.solo && hz.mate ? hz.mate.id : 0, x: p.x, y: p.y, r, hx: h.x, hy: h.y, mx: hz.mate ? hz.mate.x : h.x, my: hz.mate ? hz.mate.y : h.y, solo: hz.solo ? 1 : 0 });
@@ -5334,7 +5351,7 @@ FB.copyText = function (text, cb) {
     MASK: { ON: 0.61, ON_T: 0.985, OFF: 0.385, OFF_T: 0.555, WARD: 0.15, WARD_T: 7, FAST: 0.15, MS: 2 },
     GP: { RANGE: 250, R: 60, DMG: 75, SP: 0.6, HEAL: 0.06, MARK: 0.135, GONE: 0.395, CALL: 0.445, HIT: 0.115, STRIKE: 0.49,   // START range
       FAN: { REL: 0.35, T: 0.57, DEG: [-26, -13, 0, 13, 26], DMG: 40, SP: 1.6, LESS: 0.7, SPEED: 550, RANGE: 300, SLOW: 0.25, SNARE: 3, BOUNCE: 0.3, NEAR: 120 } }, // START speed, range, bounce reach
-    WB: { REL: 0.505, THROW: 0.75, OUT: 1, BACK: 1, DIST: 260, R: 45, DPS: 70, SP: 0.3, TICK: 0.25, CATCH: 0.42, DRAG: 0.35, PLUME: 7, LS: 0.10,   // START distance
+    WB: { REL: 0.505, THROW: 0.75, OUT: 1, BACK: 1, DIST: 180, R: 45, HOLD: 24, LOSE: 34, DPS: 70, SP: 0.3, TICK: 0.25, CATCH: 0.42, PLUME: 7, LS: 0.10,   // START distance
       LANCE: { REL: 0.645, T: 0.88, DMG: 75, SP: 1.5, SPEED: 550, RANGE: 430, ORBIT: 3, AMP: 0.10, AMP_SP: 0.2 } },          // START speed, range
     ULT: { ADJUST: 0.6, QUICK: 0.72, INVITE: 2.255, CARD: 1.11, DIM: 1.305, THROW: 1.92, SPEED: 360, TURN: 11.5, SIZE: 22, LIFE: 1.5, AHEAD: 52, UP: 24, // START speed, turn, size
       DMG: 125, SP: 0.3, MORE: 0.5, PAN: 0.42, BREAK: 0.635, STEP: 0.15, PAST: 20, FAR: 70, HIT: 0.255, END: 0.69 },
@@ -5406,22 +5423,39 @@ FB.copyText = function (text, cb) {
 
   /* ---------- Wingbeat ---------- */
   function wing(w, h, ax, ay, dir) { face(h, dir); if (sn(h).mask) start(w, h, 'wings', SN.WB.LANCE.T, { dir }); else start(w, h, 'throw', SN.WB.THROW, { dir }); return true; }
+  // The scythe takes whoever it touches along, out and back. They cannot walk or dash, but they can still fight. A move of their own that carries them,
+  // a cleanse or a wall in the way sets them free; the scythe can pick somebody up again after a wall, but not after they broke out themselves.
+  const heavy = (w, e) => !w.alive(e) || big(e) || e.kind === 'deploy' || e.sub === 'ptegg' || e.rbStasis || e.dash || ['ccimmune', 'unstop', 'rampage', 'stone', 'coffin', 'invuln', 'grabbed', 'duel', 'ptphx'].some(k => e.st[k]);
+  const loose = (e, q) => { if (e && e.st.root && e.st.root.wb === q) delete e.st.root; };
+  function drop(w, q) { for (const [id] of q.held) loose(w.ents.find(z => z.id === id), q); q.held.clear(); }
+  FB.stlDrop = drop;
+  function haul(w, h, q, u) {
+    const W = SN.WB, left = W.OUT + W.BACK - u; if (left <= 0) return;
+    for (const e of w.enemiesIn(h.team, q.x, q.y, W.R, false)) {
+      if (q.held.has(e.id) || q.free.has(e.id) || heavy(w, e)) continue; w.status(e, 'root', { t: left, wb: q }); if (!e.st.root || e.st.root.wb !== q) { if (!e.st.root) { q.free.add(e.id); continue; } } // cleansed at once
+      q.held.set(e.id, { fx: 0, own: !!(e.st.root && e.st.root.wb === q) });
+    }
+    for (const [id, c] of q.held) {
+      const e = w.ents.find(z => z.id === id); if (!e || heavy(w, e) || (c.own && !e.st.root)) { loose(e, q); q.held.delete(id); q.free.add(id); continue; }
+      const dx = q.x - e.x, dy = q.y - e.y, d = Math.hypot(dx, dy), k = d > W.HOLD ? Math.min(d - W.HOLD, 14) / d : 0, near = U.dist(e, h) - (h.r + e.r + 6); // never through her
+      if (k && !(near < 2 && u > W.OUT)) { const f = e.face; w.move(e, dx * k, dy * k); e.face = f; }
+      if (Math.hypot(q.x - e.x, q.y - e.y) > W.R + e.r + W.LOSE) { loose(e, q); q.held.delete(id); continue; }
+      if (w.time >= c.fx) { c.fx = w.time + 0.3; fx(w, 'drag', { tid: id, x: e.x, y: e.y, d: 0.42, f: dx > 0 ? 1 : 0 }); }
+    }
+  }
   function wheelTick(w, h, dt) {
     const s = h.stl, q = s.wheel, W = SN.WB; if (!q) return; const u = w.time - q.t0;
     if (u < W.OUT) { q.x = q.ox + Math.cos(q.dir) * W.DIST * u / W.OUT; q.y = q.oy + Math.sin(q.dir) * W.DIST * u / W.OUT; }
     else { const k = Math.min(1, (u - W.OUT) / W.BACK), fx1 = q.ox + Math.cos(q.dir) * W.DIST, fy1 = q.oy + Math.sin(q.dir) * W.DIST; q.x = fx1 + (h.x - fx1) * k; q.y = fy1 + (h.y - fy1) * k; } // back to where she is now
+    haul(w, h, q, u);
     for (const e of w.enemiesIn(h.team, q.x, q.y, W.R, true)) {
-      if (!w.alive(e) || w.time < (q.next.get(e.id) || 0) - 1e-6) continue; q.next.set(e.id, w.time + W.TICK); if (live(e)) q.hit.add(e.id);
+      if (!w.alive(e) || w.time < (q.next.get(e.id) || 0) - 1e-6) continue; q.next.set(e.id, w.time + W.TICK);
       magic(w, h, e, (W.DPS + FB.boon(h, 1, 'dps') + W.SP * q.pw) * W.TICK); fx(w, 'wb_wheel_hit', { x: e.x, y: e.y, up: 22, tid: e.id });
       if (FB.boon(h, 1, 'plume') && live(e) && w.alive(e)) { if (!e.st.snplume || e.st.snplume.t < W.PLUME - 0.5) fx(w, 'plume', { tid: e.id, x: e.x, y: e.y, d: W.PLUME }); e.st.snplume = { t: W.PLUME, team: h.team }; }
     }
     if (u >= W.OUT + W.BACK) {
       s.wheel = null;
-      for (const id of q.hit) { // everybody it touched comes back with it, as far as no wall is in the way
-        const e = w.ents.find(z => z.id === id); if (!w.alive(e) || big(e) || e.kind === 'deploy' || e.rbStasis || e.st.ccimmune || e.st.rampage || e.st.stone || e.st.coffin || e.st.invuln || e.st.grabbed) continue;
-        const gap = U.dist(e, h) - (h.r + e.r + 6); if (gap < 8) continue;
-        X.dashTo(w, e, U.ang(e, h), gap, W.DRAG); fx(w, 'drag', { tid: e.id, x: e.x, y: e.y, d: W.DRAG, f: h.x > e.x ? 1 : 0 });
-      }
+      drop(w, q);
       if (s.act && s.act.name === 'wait') { done(h); start(w, h, 'catch', W.CATCH, { dir: q.dir }); }
     }
   }
@@ -5512,7 +5546,7 @@ FB.copyText = function (text, cb) {
         if (over) done(h); break;
       case 'fan': if (el >= SN.GP.FAN.REL && !a.go) { a.go = 1; fan(w, h, a); } if (over) done(h); break;
       case 'throw':
-        if (el >= SN.WB.REL && !a.go) { a.go = 1; const o = at(h, SN.PT.wheel[row3(a.dir)], 88, 114, 30, a.dir); s.wheel = { ox: o.x, oy: o.y, x: o.x, y: o.y, dir: a.dir, t0: w.time, pw: a.pw, next: new Map(), hit: new Set() }; }
+        if (el >= SN.WB.REL && !a.go) { a.go = 1; const o = at(h, SN.PT.wheel[row3(a.dir)], 88, 114, 30, a.dir); s.wheel = { ox: o.x, oy: o.y, x: o.x, y: o.y, dir: a.dir, t0: w.time, pw: a.pw, next: new Map(), held: new Map(), free: new Set() }; }
         if (over) { done(h); start(w, h, 'wait', 9, { dir: a.dir }); } break;
       case 'wait': if (!s.wheel) done(h); break;
       case 'catch': if (over) done(h); break;
@@ -5546,7 +5580,7 @@ FB.copyText = function (text, cb) {
     if (s.ward > 0 && (s.ward -= dt) <= 0) { s.ward = 0; w.stats(h); }
     if (s.mask && h.reload > 0 && s.relT < 0) s.relT = w.time;
   };
-  FB.stlDie = (w, h) => { if (!h.stl) return; letGo(w, h); h.stl = null; h.ammo = 0; h.reload = 0; h.maxAmmo = 100; };
+  FB.stlDie = (w, h) => { if (!h.stl) return; if (h.stl.wheel) drop(w, h.stl.wheel); letGo(w, h); h.stl = null; h.ammo = 0; h.reload = 0; h.maxAmmo = 100; };
   FB.stlBusy = h => !!(h.stl && h.stl.wheel && !h.stl.mask); // the scythe is away: nothing to swing
 
   /* ---------- online ---------- */
@@ -7909,7 +7943,7 @@ FB.BM_len = k => { const m = FB.BM[k]; return m ? m.ms.reduce((a, b) => a + b, 0
       } else if (h.hero === 'stolas' && i === 0) { // Grand Pas: on top of a hero, or the fan at one in range
         ok = !!t && hero && (h.stl && h.stl.mask ? d < 190 : d < 250 && (h.hp > h.maxhp * 0.45 || d < 80));
       } else if (h.hero === 'stolas' && i === 1) { // Wingbeat
-        ok = !!t && (h.stl && h.stl.mask ? hero && d < 360 : d < 230 && d > 40 && (hero || near.length >= 4));
+        ok = !!t && (h.stl && h.stl.mask ? hero && d < 360 : d < 200 && d > 30 && (hero || near.length >= 4));
       } else if (h.hero === 'stolas' && i === 2) { // Behind the Mask: shoot from afar or when hurt, the scythe up close
         const on = h.stl && h.stl.mask, low = h.hp < h.maxhp * 0.45; at = h; ok = !!t && hero && (on ? d < 85 && !low : (d > 170 || low) && d > 70) && w.rnd() < 0.5;
       } else if (h.hero === 'stolas' && i === 3) { // The Final Invitation: with room to throw
@@ -7970,7 +8004,7 @@ FB.BM_len = k => { const m = FB.BM[k]; return m ? m.ms.reduce((a, b) => a + b, 0
       if (s > fs) { fs = s; front = m; }
     }
     const towers = w.ents.filter(e => e.kind === 'tower' && e.team === h.team && e.lane === h.lane && !e.dead).sort((x, y) => x.tier - y.tier);
-    const hold = towers[0] || w.cores[h.team];
+    const hold = towers[0] || w.cores[h.team] || b;
     if (front && U.dist(front, b) > U.dist(hold, b) - 120) {
       const prev = path[Math.max(0, front.wp - 1)], a = U.ang(front, prev), back = h.range > 100 ? 80 : 20;
       return { x: front.x + Math.cos(a) * back, y: front.y + Math.sin(a) * back };
@@ -8037,6 +8071,9 @@ FB.BM_len = k => { const m = FB.BM[k]; return m ? m.ms.reduce((a, b) => a + b, 0
       else if (k === 'echo') { const sl = h.imb && h.imb.echo; use = !!heroT && U.dist(h, heroT) < 380 && sl !== undefined && sl >= 0 && h.cds[sl] > 2; }
       else if (k === 'refresh') use = !!heroT && U.dist(h, heroT) < 380 && h.cds.filter(x => x > 3).length >= 2;
       else if (k === 'pixie' || k === 'hex') { use = !!heroT && U.dist(h, heroT) < 400; if (use) { c.iax = heroT.x; c.iay = heroT.y; } }
+      else if (k === 'lotus') use = near.length > 0 && w.heroes.some(o => o !== h && o.team === h.team && !o.dead && U.dist(o, h) < 400);
+      else if (k === 'midas') { use = !!heroT && U.dist(h, heroT) < 340; if (use) { c.iax = heroT.x; c.iay = heroT.y; } }
+      else if (k === 'lamp') use = h.lamp > 0 && near.length > 0 && (hpf < 0.45 || (!!heroT && (w.rnd() < 0.02 || h.cds[3] > 12)));
       else if (k === 'metal') use = near.length > 0 && hpf < 0.75;
       else if (k === 'dispel') use = !!(h.st.slow || h.st.silence || h.st.root || h.st.fear || h.st.hex || h.st.pixie) && !h.st.stun && !h.st.sleep;
       else if (k === 'fury') use = !!heroT && U.dist(h, heroT) < h.range + 120;
@@ -8077,7 +8114,7 @@ FB.BM_len = k => { const m = FB.BM[k]; return m ? m.ms.reduce((a, b) => a + b, 0
   function think(w, h) {
     const a = h.ai, c = h.cmd, b = M.bases[h.team];
     c.attack = false;
-    if (h.home) shop(w, h);
+    if (h.home && !w.pt) shop(w, h);
     if (h.st.duel) { // inside Honorable Duel there is only one thing to do: fight the other duelist
       const opp = w.heroes.find(o => o.id === h.st.duel.with);
       if (opp && !opp.dead) {
@@ -8095,7 +8132,7 @@ FB.BM_len = k => { const m = FB.BM[k]; return m ? m.ms.reduce((a, b) => a + b, 0
     const danger = near.reduce((s, o) => s + (o.maxhp ? power(o.kind === 'hero' ? o : h) : 0), 0);
     const mine = friends.reduce((s, o) => s + power(o), 0);
     const enemyTower = w.ents.find(e => (e.kind === 'tower' || e.kind === 'core') && e.team !== h.team && !e.dead && U.dist(h, e) < e.range + 40);
-    const covered = enemyTower && w.ents.filter(m => m.kind === 'minion' && m.team === h.team && !m.dead && U.dist(m, enemyTower) < enemyTower.range).length >= 2;
+    const covered = enemyTower && w.ents.filter(m => m.kind === 'minion' && m.team === h.team && !m.dead && U.dist(m, enemyTower) < enemyTower.range).length >= (w.pt && w.pt.ot ? 1 : 2) || (enemyTower && w.pt && FB.ptPush(w, h, enemyTower));
 
     if (hpf < w.diff.retreat || (hpf < 0.55 && danger > mine * 1.4)) a.retreat = true;
     if (h.atBase && hpf > 0.92) a.retreat = false;
@@ -8129,7 +8166,7 @@ FB.BM_len = k => { const m = FB.BM[k]; return m ? m.ms.reduce((a, b) => a + b, 0
       return;
     }
 
-    let t = null, goal = null;
+    let t = null, goal = null; const pg = w.pt ? a.ptgoal = FB.ptGoal(w, h) : null;
     const fight = heroT && (mine * 1.15 >= danger || heroT.hp < heroT.maxhp * 0.35) && (!enemyTower || covered || U.dist(heroT, enemyTower) > enemyTower.range);
     if (fight) { a.mode = 'fight'; t = heroT; }
     else {
@@ -8143,7 +8180,8 @@ FB.BM_len = k => { const m = FB.BM[k]; return m ? m.ms.reduce((a, b) => a + b, 0
       const escort = carrier && hpf > 0.5 && FB.lv(h) >= 3 && U.dist(h, carrier) < 2600 && w.heroes.filter(o => o.team === h.team && o.bot && !o.dead && !o.urn).sort((x, y) => U.dist(x, carrier) - U.dist(y, carrier)).indexOf(h) < 2 ? carrier : null;
       const riftGo = ob && ob.rift && (ob.rift.phase === 1 || ob.rift.t < 12) && hpf > 0.5 && FB.lv(h) >= 4 && rank(ob.rift) < 3 && U.dist(h, ob.rift) < 1800;
       const squad = boss && !boss.st.invuln && FB.lv(h) >= 8 && hpf > 0.7 && w.heroes.filter(o => o.team === h.team && !o.dead && (o === h || (o.bot && FB.lv(o) >= 8 && o.hp > o.maxhp * 0.7))).length >= 4 && (w.time % 90) < 45 && h.slot !== 1;
-      if (threatened && (U.dist(h, threatened) < 900 || threatened.kind === 'core')) { a.mode = 'defend'; goal = threatened; }
+      if (pg) { a.mode = pg.hold ? 'zone' : 'jungle'; goal = pg; }
+      else if (threatened && (U.dist(h, threatened) < 900 || threatened.kind === 'core')) { a.mode = 'defend'; goal = threatened; }
       else if (h.urn) { a.mode = 'urn'; goal = FB.OBJ.DROPS[h.team]; }
       else if (urnGo) { a.mode = 'urn'; goal = w.obj.urn; }
       else if (escort) { a.mode = 'escort'; goal = escort; }
@@ -8228,7 +8266,7 @@ FB.BM_len = k => { const m = FB.BM[k]; return m ? m.ms.reduce((a, b) => a + b, 0
         if (r && foe) { const a = U.ang(r, foe); h.cmd.ax = h.x + Math.cos(a) * 100; h.cmd.ay = h.y + Math.sin(a) * 100; h.cmd.mx = 1; h.cmd.my = 0; }
         continue;
       }
-      if (h.ai.mode === undefined && w.time < 1) shop(w, h);
+      if (h.ai.mode === undefined && w.time < 1 && !w.pt) shop(w, h);
       h.ai.t = (h.ai.t || 0) - dt;
       if (h.ai.t <= 0) { h.ai.t = w.diff.react * (0.8 + w.rnd() * 0.4); think(w, h); }
       // Refresh aim for held attacks so bots track their target.
@@ -8238,8 +8276,356 @@ FB.BM_len = k => { const m = FB.BM[k]; return m ? m.ms.reduce((a, b) => a + b, 0
         if (hurt) { h.cmd.ax = hurt.x; h.cmd.ay = hurt.y; h.cmd.attack = true; }
       }
     }
-    for (const h of w.heroes) if (h.bot && !h.dummy && h.dead && h.ai.shopped !== h.d) { h.ai.shopped = h.d; shop(w, h); }
+    for (const h of w.heroes) if (h.bot && !w.pt && !h.dummy && h.dead && h.ai.shopped !== h.d) { h.ai.shopped = h.d; shop(w, h); }
   };
+})();
+
+/* PLOT TWIST: a 4v4 mode on one lane, best of 5 rounds. The rules live here; ptfx.js draws, ptui.js has the draft and the menus.
+   w.pt is the whole state of the mode. Everything here runs on the host (or offline); joiners get FB.ptPack. */
+(function () {
+  const U = FB.U, M = FB.MAP;
+  const PT = FB.PT = {
+    TEAM: 4, WINS: 3, LEVEL: [10, 19, 25, 30, 35], BOONS: [6, 6, 5, 5, 10],
+    TIERS: [[1, 1, 2], [2, 2, 3], [2, 3, 3], [3, 3, 4], [4, 4, 4]], LEGEND_ROUND: 4, REROLLS: 1,
+    T: { twist: 6.2, draft: 60, count: 3, over: 3.6 }, SURPRISE: 90, REVEAL: 2.6, OT: 180, OT2: 270,
+    RESPAWN: [12, 20, 30], ULT0: 0.5, WAVE: 16,
+    TOWER: { hp: [2000, 2900, 3900, 5000, 6400], dmg: [90, 115, 140, 165, 190] }, CRYSTAL: { hp: 1.35, dmg: 1.2 },
+    WAVEHP: [0.8, 1.15, 1.55, 2, 2.5], WAVEDMG: [0.45, 0.65, 0.85, 1.05, 1.3],
+    SW: 0.25, CRUMB: { SPEED: 0.4, R: 36, STEP: 56 }, EGG: { HEAL: 0.15, DMG: 0.15, T: 8, EVERY: 13, MAX: 4, HP: [240, 420, 620, 840, 1100] },
+    FAIRY: { AT: 0.3, SH: 0.25, T: 8 }, BEAN: { R: 26, UP: 0.33, FLY: 0.95, CD: 3 }, BOOM: { PCT: 0.07, R: 66, AT: 0.155 },
+    FOG: 190, TROOP: { HP: 1.5, DMG: 1.3 }, TONY: { R: 70, HOLD: 5, DOWN: 2.4, TOSS: 0.8, UP: 2.4, HP: 0.1, OVER: 0.2 },
+    /* the legendary items */
+    HERMES: { SH: 200, DMG: 0.1, T: 5, CD: 5 }, DURA: { PCT: 0.1, SHRED: 0.1, T: 5, CD: 30, AT: 0.43 }, LOTUS: { T: 10, CD: 50, R: 520 },
+    LAMP: { HEAL: 0.4, DMG: 0.25, T: 8, AT: 0.36, R: 520 }, HELM: { STEP: 0.1, MAX: 4, T: 5, CD: 2 }, FLEECE: { DMG: 0.15, WIN: 5 },
+    PHX: { T: 2, HP: 0.35, EGG: 0.3 }, MIDAS: { T: 1.5, RES: 0.5, CD: 45, R: 380, SPEED: 560 }, RUP: { N: 5, BASE: 90, W: 0.6, LEN: 360, R: 30, SPEED: 640 },
+  };
+  const TW = PT.IDS = ['second_wind', 'breadcrumbs', 'golden_eggs', 'fairy_godmother', 'beanstalks', 'dramatic_finish', 'expect_the_expected', 'dark_forest', 'empowered_troopers', 'ant_tonys_blessing'];
+  PT.PHASES = ['twist', 'draft', 'count', 'fight', 'over'];
+  PT.ZONE = { x: 1200, y: 600 };
+  PT.BEANS = [{ x: 820, y: 146 }, { x: 1200, y: 600 }, { x: 1580, y: 1054 }];
+  // two trails that wind along the lane, one the mirror of the other
+  PT.CRUMBS = [1, -1].map(s => { const f = x => 600 + s * 110 * Math.sin((x - 1200) / 1080 * Math.PI * 2), L = []; let x = 300, y = f(300); L.push({ x, y }); while (x < 2100) { let nx = x; while (Math.hypot(nx - x, f(nx) - y) < PT.CRUMB.STEP) nx += 1; x = nx; y = f(nx); L.push({ x, y }); } return L; });
+
+  /* ---------- legendary items: only in this mode, and hidden from every shop and build list ---------- */
+  const T = (a, b) => [a, b];
+  const LEG = {
+    hermes: ['Hermes Boots', 'hermes_boots', { ms: 72, stam: 4 }, null, { kind: 'Passive', cd: 5, text: 'Dashing gives you a shield and extra damage.', tiles: [T('200', 'Shield'), T('+10%', 'Damage'), T('5s', 'Duration')] }],
+    durandal: ['Durandal', 'durandal', { hp: 300, wpn: 0.1 }, null, { kind: 'Passive', cd: 30, text: 'A primary hit on a hero calls a shadow spirit that slashes them.', tiles: [T('10%', 'of their max health, weapon damage'), T('-10%', 'Weapon resist'), T('5s', 'Duration')] }],
+    lotus: ['Heavenly Lotus', 'heavenly_lotus', { steal: 0.5, sls: 0.5 }, { cd: 50, kind: 'lotus' }, { kind: 'Active', cd: 50, text: 'Send a lily to an ally. While it blooms they are healed for everything you are healed for.', tiles: [T('10s', 'Duration')] }],
+    lamp: ["Aladdin's Lamp", 'aladdins_lamp', {}, { cd: 1, kind: 'lamp' }, { kind: 'Active', text: 'Three wishes: your ultimate back (once a round), heal an ally, heal yourself, or more damage. One wish comes back each round.', tiles: [T('40%', 'of max health healed'), T('+25%', 'Damage'), T('8s', 'Damage lasts')] }],
+    helm: ['Helm of Hades', 'helm_of_hades', { wpn: 0.1, power: 20 }, null, { kind: 'Passive', cd: 2, text: 'Your hits cut the healing of enemy heroes. Every hit refreshes the time.', tiles: [T('-10%', 'Healing per stack'), T('4', 'Max stacks'), T('5s', 'Duration')] }],
+    fleece: ['Golden Fleece', 'golden_fleece', { hp: 150, power: 20 }, null, { kind: 'Imbue', text: 'Imbue one move: it deals more damage to heroes, and all your teammates are healed for the damage it dealt.', tiles: [T('+15%', 'Damage'), T('100%', 'of it healed')] }, 'imbuept'],
+    phoenix: ['Phoenix Feather', 'phoenix_feather', { hp: 200 }, null, { kind: 'Passive', text: 'Once a round, when you would die, you become an egg instead. If nobody breaks it you rise again on the spot.', tiles: [T('2s', 'Egg'), T('30%', 'Egg health'), T('35%', 'Health when you rise')] }],
+    midas: ['Midas Glove', 'midas_glove', { as: 0.15 }, { cd: 45, kind: 'midas' }, { kind: 'Active', cd: 45, text: 'Turn an enemy hero to gold: they cannot move, and take less damage.', tiles: [T('1.5s', 'Gold'), T('-50%', 'Damage they take')] }],
+    rupture: ['Sword of Rupture', 'sword_of_rupture', { wpn: 0.2 }, null, { kind: 'Passive', text: 'Every fifth primary hit sends a wave through everyone in a line.', tiles: [T('90 + 60%', 'of your weapon damage')] }],
+  };
+  PT.LEG = Object.keys(LEG); PT.LEGIDS = PT.LEG.map(k => 'pt_' + k); PT.ART = {};
+  PT.LEG.forEach(k => { const [name, art, stats, act, info, pass] = LEG[k], id = 'pt_' + k; PT.ART[id] = art; const it = { name, cat: 'Legendary', tier: 5, cost: 0, stats, passive: pass || 'pt' + k, act, info, legend: true }; Object.defineProperty(FB.ITEMS, id, { value: it, enumerable: false }); it.desc = FB.statLines(it).join(', '); });
+  const im0 = FB.imbueSlots; FB.imbueSlots = (hero, id) => id === 'pt_fleece' ? [0, 1, 2, 3].filter(i => !FB.HEROES[hero].ab[i].passive) : im0(hero, id);
+  const inv0 = FB.invest; FB.invest = L => inv0(L.filter(k => !(FB.ITEMS[k] && FB.ITEMS[k].legend)));
+  const sl0 = FB.slotsOf; FB.slotsOf = (w, h) => w && w.pt ? 20 : sl0(w, h);
+
+  const live = h => h && !h.dead && !h.gone, fx = (w, n, o) => w.emit('fx', Object.assign({ fx: 'pt', n }, o));
+  const has = FB.ptHas = (w, id) => { const p = w.pt; return !!p && (p.phase === 'fight' || p.phase === 'over') && ((p.tw1 === id) || (p.tw2 === id && p.tw2on)); };
+  FB.ptFrozen = w => !!w.pt && w.pt.phase !== 'fight';
+  PT.size = opts => opts && opts.plot ? PT.TEAM : FB.TEAM;
+
+  /* ---------- the match ---------- */
+  FB.ptInit = function (w) {
+    w.pt = { round: 0, phase: 'twist', t: 0, rt: 0, wins: [0, 0], used: [], tw1: null, tw2: null, tw2on: false, zone: null, eggT: 0, ot: 0, leg: null, seq: 0, last: -1 };
+    w.cores = []; w.ents = w.ents.filter(e => e.kind !== 'core'); w.structures = []; w.posts = []; w.camps = []; w.obj = null; w.boss = null; w.bossT = 1e9; w.waveT = 1e9;
+    w.ptTowers = w.ents.filter(e => e.kind === 'tower'); w.ents = w.ents.filter(e => e.kind !== 'tower');
+    for (const h of w.heroes) { h.lane = 0; h.gold = 0; h.earned = 0; h.ptd = null; spot(w, h); }
+    w.ptTowers.forEach(e => { e.lane = 0; });
+    next(w);
+  };
+  const spot = (w, h) => { const s = M.spawns[h.team][h.slot % 4]; h.x = h.px = s[0]; h.y = h.py = s[1]; h.face = h.team ? -1 : 1; };
+  const pickFrom = (w, L) => L[Math.floor(w.rnd() * L.length)];
+  function next(w) {
+    const p = w.pt; p.round++; p.seq++; p.tw2 = null; p.tw2on = false; p.zone = null; p.rt = 0; p.ot = 0; p.eggT = 1.5; p.last = -1;
+    p.tw1 = pickFrom(w, TW.filter(k => !p.used.includes(k))) || 'expect_the_expected'; p.usedBefore = p.used.slice(); p.used.push(p.tw1);
+    // a clean page: whatever was running, flying or standing around is gone
+    w.projs = []; w.zones = []; w.walls = []; w.orbs = []; w.pickups = []; w.corpses = []; w.delayed = []; w.frags = []; w.gho = null;
+    for (const e of w.ents) if (e.kind !== 'hero' || e.bzOf) e.gone = true;
+    w.ents = w.ents.filter(e => !e.gone); w.structures = [];
+    const R = p.round - 1;
+    for (const e of w.ptTowers) {
+      const crystal = p.wins[1 - e.team] === 2 && p.wins[e.team] === 0; e.up = (e.sub === 'walker') === crystal; if (!e.up) { e.dead = e.gone = true; continue; }
+      const k = crystal ? PT.CRYSTAL : { hp: 1, dmg: 1 }; Object.assign(e, { dead: false, gone: false, st: {}, cd: 1, target: null, ramp: 0, rampT: 0, shield: 0, flash: 0, lastDmg: -99, hitBy: {}, reveal: [0, 0], hp: Math.round(PT.TOWER.hp[R] * k.hp), dmg: PT.TOWER.dmg[R] * k.dmg }); e.maxhp = e.hp;
+      w.ents.push(e); w.structures.push(e);
+    }
+    p.leg = p.round === PT.LEGEND_ROUND ? shuffle(w, PT.LEGIDS).slice(0, 3) : null;
+    p.legWho = p.leg ? [0, 1].map(t => pickFrom(w, w.heroes.filter(h => h.team === t)).id) : []; // one hero of each team, by chance, gets a legendary item
+    for (const h of w.heroes) { fresh(w, h); h.points += PT.BOONS[R]; h.ptd = { sets: (p.legWho.includes(h.id) ? [5] : []).concat(PT.TIERS[R]), opts: null, rr: PT.REROLLS, seen: [], rdy: false, bt: 1 + w.rnd() * 2 }; if (h.items.includes('pt_lamp')) h.lamp = Math.min(3, (h.lamp === undefined ? 3 : h.lamp) + 1); deal(w, h); }
+    phase(w, 'twist');
+  }
+  const shuffle = (w, L) => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(w.rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+  const phase = (w, n) => { w.pt.phase = n; w.pt.t = PT.T[n] || 0; };
+  // Stacks a hero earns over the match stay with them; everything else about them starts over.
+  const KEEP = ['hero', 'team', 'slot', 'id', 'lane', 'bot', 'autoLevel', 'nick', 'k', 'd', 'a', 'od', 'hd', 'heal', 'ak', 'items', 'used', 'imb', 'ranks', 'points', 'lamp', 'dream', 'coffin', 'wpn', 'flk', 'hunt', 'tk', 'gc', 'shatter', 'ptd', 'inAt'];
+  function fresh(w, h) {
+    const q = {}; for (const k of KEEP) if (h[k] !== undefined) q[k] = h[k];
+    const ck = h.ck && h.ck.stacks, cn = h.cn && h.cn.sins, bz = h.bzb && { flies: h.bzb.flies, order: h.bzb.order, stored: h.bzb.stored }, cmd = h.cmd;
+    const n = w.heroes.length, id0 = w.nextId, g = w.makeHero(h.hero, h.team, h.slot); w.heroes.splice(n, 1); w.ents.splice(w.ents.indexOf(g), 1); w.nextId = id0;
+    for (const k of Object.keys(h)) delete h[k]; Object.assign(h, g, q); h.cmd = Object.assign(cmd, { mx: 0, my: 0, attack: false, cast: null, dash: false, item: null, recall: false, reload: false });
+    if (h.hero === 'horseman') h.mounted = true;
+    if (ck) FB.ck(h).stacks = ck; if (cn) FB.cn(h).sins = cn; if (bz) Object.assign(FB.bzbOf(h), bz);
+    h.level = PT.LEVEL[w.pt.round - 1]; h.earned = FB.LV_SOULS[h.level - 1]; h.gold = 0; h.ranks = h.ranks.map(r => Math.max(1, r)); h.icd = {}; h.ai = {};
+    spot(w, h); w.stats(h); h.hp = h.maxhp; h.stam = h.maxStam; FB.wfill(h);
+  }
+
+  /* ---------- the draft: sets of three, one is yours ---------- */
+  const rich = (h, f) => { const g = h.gold; h.gold = 1e7; const r = f(); h.gold = g; return r; };
+  function deal(w, h, again) {
+    const d = h.ptd, t = d.sets[0]; if (!t) { d.opts = null; return; } if (!again) d.seen = [];
+    if (t === 5) { d.opts = w.pt.leg.slice(); return; }
+    const mine = FB.HEROES[h.hero].build12 || [], ok = id => !d.seen.includes(id) && rich(h, () => w.canBuy(h, id, true)) === '', all = Object.keys(FB.ITEMS).filter(id => FB.ITEMS[id].tier === t && ok(id)), out = [];
+    for (const c of ['Weapon', 'Vitality', 'Spirit']) { const L = all.filter(id => FB.ITEMS[id].cat === c && !out.includes(id)), B = L.filter(id => mine.includes(id)); if (L.length) out.push(B.length && w.rnd() < 0.5 ? pickFrom(w, B) : pickFrom(w, L)); }
+    while (out.length < 3) { const L = all.filter(id => !out.includes(id)); if (!L.length) break; out.push(pickFrom(w, L)); }
+    d.opts = out; d.seen = d.seen.concat(out); if (!out.length) { d.sets.shift(); deal(w, h); }
+  }
+  function take(w, h, id, slot) {
+    const d = h.ptd; if (!d || !d.opts || !d.opts.includes(id)) return false;
+    const got = rich(h, () => w.buy(h, id, true)); if (!got) return false; h.fresh = null;
+    if (/imbue|mystic/.test(FB.ITEMS[id].passive || '') && FB.imbueSlots(h.hero, id).includes(slot)) { h.imb = h.imb || {}; h.imb[id] = slot; }
+    if (id === 'pt_fleece' && !(h.imb && h.imb[id] >= 0)) { h.imb = h.imb || {}; h.imb[id] = 3; }
+    if (id === 'pt_lamp') h.lamp = 3;
+    d.sets.shift(); deal(w, h); return true;
+  }
+  function botPick(w, h) {
+    const d = h.ptd; if (!d || !d.opts) return; const B = FB.HEROES[h.hero].build12 || [], c = { Weapon: 0, Vitality: 0, Spirit: 0 }; for (const k of B) c[FB.ITEMS[k].cat]++;
+    const val = id => B.includes(id) ? 100 - B.indexOf(id) : FB.ITEMS[id].legend ? w.rnd() * 10 : c[FB.ITEMS[id].cat] * 3 + w.rnd() * 6, L = d.opts.slice().sort((a, b) => val(b) - val(a)); if (!L.some(id => take(w, h, id))) { d.sets.shift(); deal(w, h); }
+  }
+  // What a player does in the draft (or later, for picks that are still open): pick an item, one new set, ready, a wish of the lamp.
+  FB.ptAct = function (w, h, d) {
+    if (!w.pt || !h) return false; const q = h.ptd, open = w.pt.phase !== 'fight' || h.dead || h.home || true;
+    if (d.a === 'pick') return open && take(w, h, PT.LEGIDS[d.l] || d.id, d.s);
+    if (d.a === 'roll') { if (!q || !q.opts || q.rr < 1 || q.sets[0] === 5) return false; q.rr--; deal(w, h, true); return true; }
+    if (d.a === 'ready') { if (!q) return false; q.rdy = true; return true; }
+    if (d.a === 'wish') return wish(w, h, d.w | 0, d.x, d.y);
+    return false;
+  };
+
+  /* ---------- every step. true: the fight stands still ---------- */
+  FB.ptStep = function (w, dt) {
+    const p = w.pt; if (p.phase === 'fight') { fight(w, dt); return false; }
+    w.time += dt; p.t -= dt; for (const e of w.ents) { e.px = e.x; e.py = e.y; if (e.anim && (e.anim.t -= dt) <= 0) e.anim = null; if (e.moving > 0) e.moving -= dt; if (e.flash > 0) e.flash -= dt; }
+    for (const h of w.heroes) { const c = h.cmd; c.cast = null; c.item = null; c.dash = false; c.recall = false; c.reload = false; }
+    if ((w.visT -= dt) <= 0) { w.visT = 0.15; w.updateVision(); }
+    if (p.phase === 'twist') { if (p.t <= 0) phase(w, 'draft'); }
+    else if (p.phase === 'draft') {
+      for (const h of w.heroes) { if (h.bot) { const d = h.ptd; if (d.opts && (d.bt -= dt) <= 0) { d.bt = 1.2 + w.rnd() * 2; botPick(w, h); } if (!d.opts) d.rdy = true; } if (h.bot || h.autoLevel) w.autoRank(h); }
+      const men = w.heroes.filter(h => !h.bot); if (p.t <= 0 || (men.every(h => h.ptd.rdy) && w.heroes.every(h => h.ptd.rdy || !h.bot))) { for (const h of w.heroes) if (h.bot) while (h.ptd.opts) botPick(w, h); phase(w, 'count'); }
+    }
+    else if (p.phase === 'count') { if (p.t <= 0) start(w); }
+    else if (p.phase === 'over') { if (p.t <= 0) next(w); }
+    return true;
+  };
+  function start(w) {
+    const p = w.pt; phase(w, 'fight'); p.rt = 0; w.waveT = 0.3; w.waveN = 0; w.visT = 0;
+    for (const h of w.heroes) { w.stats(h); h.hp = h.maxhp; h.stam = h.maxStam; FB.wfill(h); h.cds = [0, 0, 0, FB.cdOf(h, 3) * PT.ULT0]; h.lastDmg = -99; if (h.chg) h.chg.n = h.chg.max; }
+    begin(w, p.tw1);
+  }
+  function begin(w, id) { // a twist comes to life
+    const p = w.pt;
+    if (id === 'golden_eggs') p.eggT = 1.5;
+    if (id === 'ant_tonys_blessing') { p.zone = { s: 0, t: 0, p: [0, 0], win: -1 }; }
+    if (id === 'empowered_troopers') for (const e of w.ents) if (e.kind === 'minion' && !e.dead) power(w, e);
+  }
+  const power = (w, e) => { if (e.giant) return; e.giant = true; e.r *= 1.25; e.hp *= PT.TROOP.HP; e.maxhp *= PT.TROOP.HP; e.dmg *= PT.TROOP.DMG; fx(w, 'power', { id: e.id, x: e.x, y: e.y, team: e.team }); };
+  const crumbAt = PT.crumbAt = (x, y) => PT.CRUMBS.some(L => { const i = Math.max(0, Math.min(L.length - 1, Math.round((x - 300) / 1800 * L.length))); for (let k = Math.max(0, i - 6); k <= Math.min(L.length - 1, i + 6); k++) if (U.d2(x, y, L[k].x, L[k].y) < PT.CRUMB.R ** 2) return true; return false; });
+  function fight(w, dt) {
+    const p = w.pt; p.rt += dt;
+    if (!p.tw2 && p.rt >= PT.SURPRISE && p.tw1 !== 'expect_the_expected') { // the surprise
+      const no = { beanstalks: 'ant_tonys_blessing', ant_tonys_blessing: 'beanstalks' }[p.tw1], L = TW.filter(k => k !== 'expect_the_expected' && k !== no && !p.used.includes(k));
+      if (L.length) { p.tw2 = pickFrom(w, L); p.used2 = p.used.slice(); p.used.push(p.tw2); p.tw2At = p.rt + PT.REVEAL; } else { p.tw2 = 'none'; p.tw2At = 1e9; }
+    }
+    if (p.tw2 && !p.tw2on && p.rt >= p.tw2At) { p.tw2on = true; begin(w, p.tw2); }
+    const ot = p.rt >= PT.OT2 ? 2 : p.rt >= PT.OT ? 1 : 0; if (ot !== p.ot) { p.ot = ot; w.emit('objective', { text: ot === 1 ? 'Overtime! Stronger troopers, longer respawns' : 'The pages are burning! End it now', good: true }); }
+    if (has(w, 'golden_eggs') && (p.eggT -= dt) <= 0) { p.eggT = PT.EGG.EVERY; eggs(w); }
+    if (p.zone) tony(w, dt);
+    if (has(w, 'beanstalks')) for (const h of w.heroes) if (!h.dead && !h.dash && !(h.beanT > w.time) && !h.st.grabbed && !h.st.duel && !h.st.stun && !h.st.ptphx) { const i = PT.BEANS.findIndex(b => U.d2(h.x, h.y, b.x, b.y) < PT.BEAN.R ** 2); if (i >= 0) leap(w, h, i); }
+  }
+
+  /* ---------- troopers ---------- */
+  FB.ptWave = function (w) {
+    const p = w.pt, R = p.round - 1, o = p.ot, hk = PT.WAVEHP[R] * [1, 1.75, 2.5][o], dk = PT.WAVEDMG[R] * [1, 1.44, 1.56][o]; w.waveN++; w.waveT = PT.WAVE - (o ? 3 : 0);
+    for (let team = 0; team < 2; team++) {
+      const path = M.lanePath(0, team), list = ['melee', 'melee', 'melee', 'ranged']; if (o || w.waveN % 3 === 0) list.push('siege');
+      list.forEach((sub, i) => {
+        const s = sub === 'siege' ? { hp: 520, dmg: 34, range: 140, r: 11 } : sub === 'ranged' ? { hp: 200, dmg: 20, range: 120, r: 7 } : { hp: 300, dmg: 16, range: 22, r: 8 }, d = team ? -1 : 1, x = path[0].x + d * (70 + i * 16), y = path[0].y + (w.rnd() - 0.5) * 60;
+        const e = w.add({ kind: 'minion', sub, team, lane: 0, path, wp: 1, off: (w.rnd() - 0.5) * 100, x, y, r: s.r, giant: false, hp: s.hp * hk, maxhp: s.hp * hk, dmg: s.dmg * dk, range: s.range, atk: 1.1, speed: 72, xp: 0, armor: 8, resist: 0 });
+        if (has(w, 'empowered_troopers')) power(w, e);
+      });
+    }
+  };
+
+  /* ---------- golden eggs: always two at once, the same on both sides ---------- */
+  function eggs(w) {
+    const p = w.pt, n = w.ents.filter(e => e.sub === 'ptegg' && !e.dead).length; if (n >= PT.EGG.MAX) return;
+    for (let k = 0; k < 60; k++) {
+      const x = 560 + w.rnd() * 560, y = w.rnd() < 0.55 ? 440 + w.rnd() * 320 : w.rnd() < 0.5 ? 120 + w.rnd() * 80 : 1000 + w.rnd() * 90; if (w.blocked(x, y, 24, 9) || w.ents.some(e => (e.kind === 'tower' || e.sub === 'ptegg') && U.d2(e.x, e.y, x, y) < 90 * 90)) continue;
+      const kind = w.rnd() < 0.5 ? 0 : 1; for (const [ex, ey] of [[x, y], [2400 - x, 1200 - y]]) { fx(w, 'eggdrop', { x: ex, y: ey }); w.after(0.75, () => { if (w.pt.phase !== 'fight') return; const hp = PT.EGG.HP[p.round - 1]; w.add({ kind: 'neutral', sub: 'ptegg', team: 2, x: ex, y: ey, hx: ex, hy: ey, r: 13, hp, maxhp: hp, dmg: 0, speed: 0, range: 0, atk: 9, armor: 0, resist: 0, egg: kind }); }); } return;
+    }
+  }
+  FB.ptEgg = function (w, e, killer) {
+    const t = killer && killer.team < 2 ? killer.team : -1; if (t < 0) return; fx(w, 'eggbreak', { x: e.x, y: e.y, k: e.egg });
+    for (const h of w.heroes) { if (h.team !== t || h.dead) continue; if (!e.egg) { w.healSrc = null; w.heal(h, h.maxhp * PT.EGG.HEAL); } else h.st.pteggd = { t: PT.EGG.T }; }
+    w.emit('objective', { text: (t === 0 ? 'Your team' : 'The enemy') + ' broke a golden egg: ' + (e.egg ? '15% more damage for 8s' : '15% healed'), good: t === 0, pt: t });
+  };
+
+  /* ---------- beanstalks ---------- */
+  function leap(w, h, i) {
+    const B = PT.BEANS, others = [0, 1, 2].filter(k => k !== i); let to = others[0];
+    if (h.bot) { const g = h.ai.ptgoal; if (!g) return; const d0 = U.dist(B[i], g); to = others.sort((a, b) => U.dist(B[a], g) - U.dist(B[b], g))[0]; if (U.dist(B[to], g) > d0 - 250) return; }
+    else { const a = Math.atan2(h.cmd.ay - h.y, h.cmd.ax - h.x), off = k => Math.abs(Math.atan2(Math.sin(U.ang(h, B[k]) - a), Math.cos(U.ang(h, B[k]) - a))); to = others.sort((x, y) => off(x) - off(y))[0]; }
+    const T0 = B[to]; let L = null; for (let k = 0; k < 16 && !L; k++) { const a = U.ang(B[i], T0) + k * 0.39, x = T0.x + Math.cos(a) * 46, y = T0.y + Math.sin(a) * 46; if (!w.blocked(x, y, h.r, h.team)) L = { x, y }; } if (!L) L = { x: T0.x, y: T0.y + 40 };
+    const V = PT.BEAN; h.beanT = w.time + V.UP + V.FLY + V.CD; h.casting = null; h.recall = 0; delete h.st.kb; h.st.invuln = { t: V.UP + V.FLY + 0.1 }; h.st.ptbean = { t: V.UP + V.FLY };
+    h.x = h.px = B[i].x; h.y = h.py = B[i].y; h.face = L.x > h.x ? 1 : -1; fx(w, 'leap', { i, id: h.id, f: h.face, tx: Math.round(L.x), ty: Math.round(L.y), x: h.x, y: h.y });
+    h.dash = { t: V.UP, vx: 0, vy: 0, ghost: true, end: () => { h.dash = { t: V.FLY, vx: (L.x - B[i].x) / V.FLY, vy: (L.y - B[i].y) / V.FLY, ghost: true, end: () => { h.x = L.x; h.y = L.y; } }; } };
+  }
+
+  /* ---------- Ant Tony ---------- */
+  function tony(w, dt) {
+    const p = w.pt, z = p.zone, V = PT.TONY; z.t += dt;
+    if (z.s === 0) { if (z.t >= V.DOWN) { z.s = 1; z.t = 0; } return; }
+    if (z.s === 1) {
+      const n = [0, 1].map(t => w.heroes.some(h => h.team === t && !h.dead && !h.hidden && !h.st.ptphx && U.d2(h.x, h.y, PT.ZONE.x, PT.ZONE.y) < V.R ** 2));
+      if (n[0] !== n[1]) { const t = n[0] ? 0 : 1; z.p[t] = Math.min(1, z.p[t] + dt / V.HOLD); z.p[1 - t] = Math.max(0, z.p[1 - t] - dt / V.HOLD); if (z.p[t] >= 1) { z.s = 2; z.t = 0; z.win = t; z.hat = false; w.emit('objective', { text: (t === 0 ? 'Your team has' : 'The enemy has') + " Ant Tony's blessing!", good: t === 0, pt: t }); } }
+      else if (!n[0]) for (const t of [0, 1]) z.p[t] = Math.max(0, z.p[t] - dt / V.HOLD);
+      return;
+    }
+    if (z.s === 2) { // he throws a hat for every hero of the team
+      if (!z.hat && z.t >= 0.43) { z.hat = true; for (const h of w.heroes) if (h.team === z.win) { if (!h.dead) fx(w, 'fly', { s: 'hat_spin', x: PT.ZONE.x - 21, y: PT.ZONE.y, z: 28, to: h.id, d: 550, e: 'hat_get' }); w.after(0.55, () => { h.ptHat = true; w.stats(h); }); } }
+      if (z.t >= 1.2) { z.s = 3; z.t = 0; } return;
+    }
+    if (z.t >= V.UP) p.zone = null;
+  }
+
+  /* ---------- hooks inside the simulation ---------- */
+  FB.ptStats = (w, h, s) => { if (h.ptHat) s.hpm += PT.TONY.HP; };
+  FB.ptSpeed = (w, h, s) => { if (w.pt.phase !== 'fight') return 0; if (h.kind === 'hero' && has(w, 'breadcrumbs')) { if (w.replica ? h.ptCr : (h.ptCr = crumbAt(h.x, h.y))) s *= 1 + PT.CRUMB.SPEED; } return s; };
+  // Every tick of a hero. true: nothing else happens to them this tick.
+  FB.ptHero = function (w, h, dt) {
+    const S = h.st; if (!(h.ohs > 0) || h.shield <= 0) h.ohs = 0; else h.ohs = Math.min(h.ohs, h.shield);
+    if (h.ptHat) S.pthat = { t: 1e3 }; if (h.ohs > 1) S.ptover = { t: 1e3 }; else delete S.ptover; if (h.rupN) S.ptrup = { t: 1e3, n: h.rupN }; else delete S.ptrup;
+    if (S.ptfairy && !(h.shield > 0)) delete S.ptfairy; if (S.pthsh && !(h.shield > 0)) delete S.pthsh;
+    if (S.ptlotus && !live(S.ptlotus.who)) delete S.ptlotus;
+    if (S.ptphx) { // the egg
+      h.anim = null; h.casting = null; h.dash = null; for (const k of ['kb', 'burn', 'poison', 'poisonb', 'bleed', 'wound', 'bzflies', 'cursed']) delete S[k];
+      if (S.ptphx.t <= dt * 1.01) { delete S.ptphx; h.hp = h.maxhp * PT.PHX.HP; h.lastDmg = -99; S.invuln = { t: 0.5 }; fx(w, 'rebirth', { id: h.id, x: h.x, y: h.y }); }
+      return true;
+    }
+    return S.ptbean ? true : false;
+  };
+  FB.ptDash = function (w, h) {
+    if (!h.pass.pthermes || h.icd && h.icd.pt_hermes > 0) return; (h.icd = h.icd || {}).pt_hermes = PT.HERMES.CD; const V = PT.HERMES; h.shield += V.SH; (h.bars = h.bars || []).push({ until: w.time + V.T, amt: V.SH }); h.st.ptherm = { t: V.T }; h.st.pthsh = { t: V.T };
+    fx(w, 'hdash', { id: h.id, x: h.x, y: h.y, f: Math.abs(h.cmd.mx) > 0.05 ? Math.sign(h.cmd.mx) : h.face });
+  };
+  FB.ptCast = function (w, h, i) { if (h.pass.imbuept && h.imb && h.imb.pt_fleece === i) { h.flW = { i, until: w.time + PT.FLEECE.WIN }; fx(w, 'fleece', { id: h.id, x: h.x, y: h.y }); } };
+  const golden = (h, opt) => h.flW && h.flW.until > h._w.time && h.castSlot === h.flW.i && opt.ability;
+  FB.ptMul = function (w, src, hero, t, amt, opt) { // before resists
+    if (hero && hero.kind === 'hero') { const S = hero.st; if (S.pteggd) amt *= 1 + PT.EGG.DMG; if (S.ptherm) amt *= 1 + PT.HERMES.DMG; if (S.ptlamp) amt *= 1 + PT.LAMP.DMG; hero._w = w; if (t.kind === 'hero' && golden(hero, opt)) amt *= 1 + PT.FLEECE.DMG; }
+    if (t.st.ptgold) amt *= 1 - PT.MIDAS.RES; return amt;
+  };
+  FB.ptHurt = function (w, src, hero, t, left, amt, opt) { // the hit went through
+    if (t.kind === 'hero' && t.hp > 0 && t.hp < t.maxhp * PT.FAIRY.AT && !t.fgUsed && !t.st.ptphx && has(w, 'fairy_godmother')) { t.fgUsed = true; const a = t.maxhp * PT.FAIRY.SH; t.shield += a; (t.bars = t.bars || []).push({ until: w.time + PT.FAIRY.T, amt: a }); t.st.ptfairy = { t: PT.FAIRY.T }; w.emit('text', { x: t.x, y: t.y - 26, text: 'FAIRY GODMOTHER', c: '#c9b8ff' }); }
+    if (hero && hero.kind === 'hero' && t.kind === 'hero' && t.team !== hero.team && left > 0 && golden(hero, opt)) { // Golden Fleece: the damage comes back as healing for the others
+      let heal = false; for (const a of w.heroes) if (a.team === hero.team && a !== hero && !a.dead) { heal = true; if (!(a.flT > w.time)) { a.flT = w.time + 0.3; fx(w, 'fly', { s: 'fleece_orb', x: t.x, y: t.y, z: 18, to: a.id, d: 420, e: 'fleece_heal' }); } w.after(0.42, () => { w.healSrc = hero; w.heal(a, left); w.healSrc = null; }); }
+    }
+  };
+  // Would this hit kill? Then the feather may turn the hero into an egg instead.
+  FB.ptSave = function (w, t, src) {
+    if (t.st.ptphx || !t.pass.ptphoenix || t.phxR || t.st.duel || t.bzOf) return false; t.phxR = true;
+    FB.letGo(w, t); if (t.st.grabbed) delete t.st.grabbed; t.pinned = false; t.bfBy = undefined; t.st = { ptphx: { t: PT.PHX.T } }; t.shield = 0; t.bars = []; t.ohs = 0; t.casting = null; t.dash = null; t.anim = null; t.recall = 0; t.hp = t.maxhp * PT.PHX.EGG;
+    fx(w, 'egg', { id: t.id, x: t.x, y: t.y }); w.emit('text', { x: t.x, y: t.y - 30, text: 'PHOENIX EGG', c: '#ffb347' }); return true;
+  };
+  FB.ptHit = function (w, h, t) { // a primary hit
+    if (t.team === h.team) return;
+    if (h.pass.pthelm && t.kind === 'hero') { const s = t.st.pthelm; if (s) s.t = PT.HELM.T; if (!((t.helmCd = t.helmCd || {})[h.id] > w.time)) { t.helmCd[h.id] = w.time + PT.HELM.CD; const n = Math.min(PT.HELM.MAX, (s ? s.n : 0) + 1); if (!s || n !== s.n) fx(w, 'at', { s: 'helm_hit', id: t.id, x: t.x, y: t.y }); t.st.pthelm = { t: PT.HELM.T, n }; } }
+    if (h.pass.ptdurandal && t.kind === 'hero' && !(h.icd && h.icd.pt_durandal > 0)) {
+      (h.icd = h.icd || {}).pt_durandal = PT.DURA.CD; const f = h.x < t.x ? 1 : -1; fx(w, 'durandal', { id: t.id, x: t.x - 42 * f, y: t.y, f });
+      w.after(PT.DURA.AT, () => { if (t.dead || !w.alive(t)) return; w.damage(h, t, t.maxhp * PT.DURA.PCT, 'phys', { dot: true, noqs: true, soft: true }); if (!t.dead) t.st.ptdura = { t: PT.DURA.T }; });
+    }
+    if (h.pass.ptrupture && h.rupT !== w.time) { h.rupT = w.time; h.rupN = (h.rupN || 0) + 1; if (h.rupN >= PT.RUP.N) { h.rupN = 0; wave(w, h, Math.atan2(t.y - h.y, t.x - h.x)); } }
+  };
+  function wave(w, h, a) {
+    const V = PT.RUP, d = V.BASE + V.W * h.dmg; let last = 0;
+    w.proj(h, { dir: a, kind: 'ptrup', x: h.x + Math.cos(a) * 14, y: h.y + Math.sin(a) * 14, speed: V.SPEED, range: V.LEN, r: V.R, pierce: true, tick: q => { if (q.travel - last >= 44) { last = q.travel; fx(w, 'crack', { x: q.x, y: q.y }); } }, onHit: e => { if (e.kind === 'tower') return; fx(w, 'at', { s: 'rupture_hit', id: e.id, x: e.x, y: e.y }); w.damage(h, e, d, 'phys', { noqs: true, soft: true }); } });
+  }
+  // Healing: anti-heal first, then what is over full health and what the lotus shares.
+  FB.ptHealMul = (t, amt) => t.st.pthelm ? amt * (1 - PT.HELM.STEP * t.st.pthelm.n) : amt;
+  FB.ptHealed = function (w, t, amt, v) {
+    if (t.kind !== 'hero') return;
+    if (t.ptHat && amt > v) { const room = t.maxhp * PT.TONY.OVER - (t.ohs || 0), a = Math.min(room, amt - v); if (a > 0) { t.ohs = (t.ohs || 0) + a; t.shield += a; } }
+    const L = t.st.ptlotus; if (L && live(L.who) && !w._lotus && v > 0) { w._lotus = true; const s = w.healSrc; w.healSrc = null; w.heal(L.who, v); w.healSrc = s; w._lotus = false; if (!(t.loT > w.time)) { t.loT = w.time + 0.6; fx(w, 'at', { s: 'lotus_heal', id: t.id, x: t.x, y: t.y }); fx(w, 'at', { s: 'lotus_heal', id: L.who.id, x: L.who.x, y: L.who.y }); } }
+  };
+  FB.ptKill = function (w, t, k, helpers) { // a hero fell
+    t.respawn = PT.RESPAWN[w.pt.ot]; t.fgUsed = false; t.ohs = 0; t.rupN = 0;
+    if (has(w, 'second_wind')) for (const h of helpers.concat(k ? [k] : []).filter((h, i, L) => L.indexOf(h) === i)) if (!h.dead) { w.healSrc = null; w.heal(h, h.maxhp * PT.SW); h.stam = h.maxStam; fx(w, 'wind', { id: h.id, x: h.x, y: h.y }); }
+    if (has(w, 'dramatic_finish')) { const V = PT.BOOM, x = t.x, y = t.y; fx(w, 'boom', { x, y }); w.after(V.AT, () => { for (const e of w.enemiesIn(t.team, x, y, V.R)) if (e.team < 2) w.damage(t, e, t.maxhp * V.PCT, 'magic', { dot: true, noqs: true }); }); }
+  };
+  FB.ptFell = function (w, t) { // the structure fell: the round is over
+    const p = w.pt, win = 1 - t.team; if (p.phase !== 'fight') return; p.wins[win]++; p.last = win; fx(w, 'fell', { x: t.x, y: t.y, team: t.team, c: t.sub === 'walker' ? 1 : 0 });
+    if (p.wins[win] >= PT.WINS) { w.winner = win; w.emit('win', { team: win }); } else phase(w, 'over');
+  };
+  FB.ptRise = (w, h) => { spot(w, h); h.st.invuln = { t: 2 }; };
+
+  /* ---------- active legendary items ---------- */
+  const aimOf = h => { const a = { x: h.cmd.iax !== undefined ? h.cmd.iax : h.cmd.ax, y: h.cmd.iax !== undefined ? h.cmd.iay : h.cmd.ay }; h.cmd.iax = undefined; return a; };
+  const mate = (w, h, aim, r) => w.heroes.filter(o => o !== h && o.team === h.team && !o.dead && U.dist(o, h) <= r).sort((a, b) => U.dist(a, aim) - U.dist(b, aim))[0];
+  FB.ptUse = function (w, h, kind) {
+    const aim = aimOf(h);
+    if (kind === 'lotus') { const a = mate(w, h, aim, PT.LOTUS.R); if (!a) return false; fx(w, 'fly', { s: 'lotus_lily', x: h.x, y: h.y, z: 14, to: a.id, d: 380 }); w.after(0.38, () => { if (h.dead || a.dead) return; h.st.ptlotus = { t: PT.LOTUS.T, who: a }; a.st.ptbloom = { t: PT.LOTUS.T }; }); return true; }
+    if (kind === 'midas') {
+      const V = PT.MIDAS, e = w.heroes.filter(o => o.team !== h.team && !o.dead && w.targetable(h, o) && U.dist(h, o) <= V.R).sort((a, b) => U.dist(a, aim) - U.dist(b, aim))[0]; if (!e) return false;
+      h.face = e.x > h.x ? 1 : -1; w.proj(h, { dir: U.ang(h, e), kind: 'ptmidas', homing: e, only: e, speed: V.SPEED, range: 900, r: 8, onHit: v => { if (v.st.invuln || v.st.ccimmune || v.st.unstop) return; w.status(v, 'stun', { t: V.T, gold: 1 }); v.dash = null; v.st.ptgold = { t: V.T }; fx(w, 'at', { s: 'midas_on', id: v.id, x: v.x, y: v.y, fl: 1 }); w.after(V.T, () => { if (!v.dead) fx(w, 'at', { s: 'midas_off', id: v.id, x: v.x, y: v.y, fl: 1 }); }); } }); return true;
+    }
+    if (kind === 'lamp') { // bots wish at once; a player chooses first, see FB.ptAct
+      if (!h.bot) return false; const m = w.heroes.filter(o => o !== h && o.team === h.team && !o.dead && o.hp < o.maxhp * 0.45 && U.dist(o, h) < PT.LAMP.R)[0];
+      return wish(w, h, h.hp < h.maxhp * 0.45 ? 2 : m ? 1 : h.cds[3] > 12 && !h.wishU ? 0 : 3, m && m.x, m && m.y);
+    }
+    return false;
+  };
+  function wish(w, h, n, x, y) {
+    if (!h.items.includes('pt_lamp') || h.dead || !(h.lamp > 0) || w.pt.phase !== 'fight' || h.st.ptphx || h.st.stun || h.st.sleep || (h.icd && h.icd.pt_lamp > 0) || n < 0 || n > 3) return false;
+    let a = null; if (n === 0 && (h.wishU || !(h.cds[3] > 0))) return false; if (n === 1) { a = mate(w, h, x === undefined ? h : { x: +x, y: +y }, PT.LAMP.R); if (!a) return false; }
+    h.lamp--; (h.icd = h.icd || {}).pt_lamp = 1; if (n === 0) h.wishU = true; fx(w, 'genie', { id: h.id, x: h.x, y: h.y, f: h.face });
+    w.after(PT.LAMP.AT, () => {
+      if (h.dead) return; const V = PT.LAMP;
+      if (n === 0) { h.cds[3] = 0; fx(w, 'at', { s: 'lamp_ultimate', id: h.id, x: h.x, y: h.y }); }
+      else if (n === 3) h.st.ptlamp = { t: V.T };
+      else { const o = n === 1 ? a : h; if (o.dead) return; w.healSrc = h; w.heal(o, o.maxhp * V.HEAL); w.healSrc = null; fx(w, 'at', { s: 'lamp_heal', id: o.id, x: o.x, y: o.y }); }
+    });
+    return true;
+  }
+
+  /* ---------- bots: where this mode wants them ---------- */
+  FB.ptGoal = function (w, h) {
+    const z = w.pt.zone; if (h.hp > h.maxhp * 0.45 && z && (z.s === 1 || (z.s === 0 && z.t > 0.8))) return { x: PT.ZONE.x + ((h.slot % 2) * 2 - 1) * 24, y: PT.ZONE.y + (h.slot < 2 ? -22 : 22), hold: true };
+    const e = w.ents.filter(o => o.sub === 'ptegg' && !o.dead && U.dist(o, h) < 520).sort((a, b) => U.dist(a, h) - U.dist(b, h))[0]; if (e && h.hp > h.maxhp * 0.4 && w.heroes.filter(o => o.team === h.team && !o.dead && o !== h && U.dist(o, e) < U.dist(h, e)).length < 2) return e;
+    return null;
+  };
+
+  // Bots go for the structure without troopers when they outnumber whoever is left to defend it; the later it gets, the less they wait.
+  FB.ptPush = (w, h, e) => { const near = (t, r) => w.heroes.filter(o => o.team === t && !o.dead && U.dist(o, e) < r).length, a = near(h.team, 420), d = near(1 - h.team, 480); return h.hp > h.maxhp * 0.5 && a >= 2 && a > d - w.pt.ot; };
+
+  /* ---------- online: what a joiner needs to know ---------- */
+  const VIS = PT.VIS = ['ptfairy', 'pthsh', 'pthat', 'ptover', 'ptherm', 'pteggd', 'ptlamp', 'ptlotus', 'ptbloom', 'pthelm', 'ptgold', 'ptdura', 'ptrup', 'ptphx', 'ptbean'], TI = k => k === 'none' ? 98 : TW.indexOf(k);
+  FB.ptPack = function (w) {
+    const p = w.pt, z = p.zone, v = []; for (const h of w.heroes) for (let i = 0; i < VIS.length; i++) { const s = h.st[VIS[i]]; if (s) v.push([h.id, i, Math.min(999, Math.round(s.t * 10)), s.n || 0]); }
+    return [p.round, PT.PHASES.indexOf(p.phase), +p.t.toFixed(1), +p.rt.toFixed(2), p.wins, TI(p.tw1), p.tw2 ? TI(p.tw2) : -1, p.tw2on ? 1 : 0, p.ot, p.last, z ? [z.s, +z.t.toFixed(2), +z.p[0].toFixed(2), +z.p[1].toFixed(2), z.win] : 0, v, p.used.map(TI), w.heroes.map(h => h.ptCr ? 1 : 0).join(''), p.seq, p.legWho || []];
+  };
+  FB.ptUnpack = function (w, d) {
+    if (!d || !w.pt) return; const p = w.pt, id = i => i === 98 ? 'none' : i < 0 ? null : TW[i], old = p.seq; p.net = true;
+    [p.round, , p.t, p.rt, p.wins] = d; p.phase = PT.PHASES[d[1]]; p.tw1 = id(d[5]); p.tw2 = id(d[6]); p.tw2on = !!d[7]; p.ot = d[8]; p.last = d[9]; p.zone = d[10] ? { s: d[10][0], t: d[10][1], p: [d[10][2], d[10][3]], win: d[10][4] } : null; p.used = d[12].map(id); p.seq = d[14]; p.legWho = d[15] || [];
+    const by = new Map(w.heroes.map(h => [h.id, h])); for (const [i, k, t, n] of d[11]) { const h = by.get(i); if (h) h.st[VIS[k]] = { t: t / 10, n }; } w.heroes.forEach((h, i) => { h.ptCr = d[13][i] === '1'; });
+    if (old !== p.seq) for (const h of w.heroes) { h.buf = null; h.items = h.items || []; }
+  };
+  FB.ptPriv = w => w.heroes.filter(h => !h.bot).map(h => [h.id, h.ptd && h.ptd.opts ? h.ptd.opts : 0, h.ptd ? h.ptd.sets.length : 0, h.ptd ? h.ptd.sets[0] || 0 : 0, h.ptd ? h.ptd.rr : 0, h.ptd && h.ptd.rdy ? 1 : 0, h.lamp === undefined ? -1 : h.lamp, h.wishU ? 1 : 0]);
+  FB.ptPrivIn = (w, L) => { for (const a of L || []) { const h = w.heroes.find(q => q.id === a[0]); if (!h) continue; h.ptd = { opts: a[1] || null, sets: Array.from({ length: a[2] }, (_, i) => i ? 1 : a[3]), rr: a[4], rdy: !!a[5] }; h.lamp = a[6] < 0 ? undefined : a[6]; h.wishU = !!a[7]; } };
+  // the structures of this mode come back every round, so a joiner keeps them and switches them on and off
+  FB.ptTowersIn = function (w, T) { const up = new Map(T.map(a => [a[0], a])); for (const e of w.ptTowers) { const a = up.get(e.id); if (a) { e.hp = a[1]; e.maxhp = a[2]; e.dead = e.gone = false; if (!w.ents.includes(e)) w.ents.push(e); if (!w.structures.includes(e)) w.structures.push(e); } else { e.dead = true; const i = w.ents.indexOf(e), j = w.structures.indexOf(e); if (i >= 0) w.ents.splice(i, 1); if (j >= 0) w.structures.splice(j, 1); } } };
 })();
 
 /* The Lady of the Lake and King Arthur, from the supplied 12-frame sprite sheet. Rows are pixels, '.' is empty, letters index pal. */
